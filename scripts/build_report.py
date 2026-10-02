@@ -13,7 +13,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Keep
 root=Path(__file__).resolve().parents[1]
 font=Path('/System/Library/Fonts/Supplemental/Arial Unicode.ttf')
 pdfmetrics.registerFont(TTFont('CJK',str(font)))
-style=ParagraphStyle('Body',fontName='CJK',fontSize=10.5,leading=17.5,textColor=colors.HexColor('#253d35'),spaceAfter=9,wordWrap='CJK',allowWidows=0,allowOrphans=0)
+style=ParagraphStyle('Body',fontName='CJK',fontSize=10.5,leading=17,textColor=colors.HexColor('#253d35'),spaceAfter=8,wordWrap='CJK',allowWidows=0,allowOrphans=0)
 h1=ParagraphStyle('Title',parent=style,fontSize=26,leading=36,spaceAfter=18)
 h2=ParagraphStyle('Heading',parent=style,fontSize=16,leading=23,spaceBefore=20,spaceAfter=10,keepWithNext=True)
 small=ParagraphStyle('Caption',parent=style,fontSize=8.5,leading=13,textColor=colors.HexColor('#68766d'))

@@ -1,3 +1,5 @@
+-- Django migration SQL: apply 0001 then 0002; use manage.py migrate for installation.
+
 --
 -- Create model ParkingLot
 --
@@ -173,3 +175,16 @@ CREATE INDEX `parking_cointransaction_correlation_id_874aa036` ON `parking_coint
 CREATE INDEX `coin_player_time` ON `parking_cointransaction` (`player_id`, `created_at` DESC);
 ALTER TABLE `parking_chargeline` ADD CONSTRAINT `parking_chargeline_charge_id_44967467_fk_parking_p` FOREIGN KEY (`charge_id`) REFERENCES `parking_parkingcharge` (`id`);
 ALTER TABLE `parking_chargeline` ADD CONSTRAINT `parking_chargeline_rate_rule_id_e0498ec0_fk_parking_raterule_id` FOREIGN KEY (`rate_rule_id`) REFERENCES `parking_raterule` (`id`);
+
+--
+-- Alter field key on idempotencyrecord
+--
+ALTER TABLE `parking_idempotencyrecord` MODIFY `key` varchar(100) NOT NULL COLLATE `utf8mb4_0900_bin`;
+--
+-- Alter field scope on idempotencyrecord
+--
+ALTER TABLE `parking_idempotencyrecord` MODIFY `scope` varchar(100) NOT NULL COLLATE `utf8mb4_0900_bin`;
+--
+-- Alter field active_nickname_key on player
+--
+ALTER TABLE `parking_player` MODIFY `active_nickname_key` varchar(120) NULL COLLATE `utf8mb4_0900_bin`;

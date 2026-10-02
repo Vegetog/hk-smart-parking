@@ -43,12 +43,16 @@ class RetryDiscovery(Exception):
     pass
 
 
+def request_digest(payload):
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode()
+    ).hexdigest()
+
+
 def mutate(discover, operation, *, scope=None, key=None, payload=None, status=200):
     if scope is not None and (not key or len(key) > 100):
         raise DomainError("写操作需要 1–100 字符的 Idempotency-Key", code="IDEMPOTENCY_REQUIRED")
-    digest = hashlib.sha256(
-        json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode()
-    ).hexdigest()
+    digest = request_digest(payload)
     idem_lock = f"0:idem:{hashlib.sha256(f'{scope}:{key}'.encode()).hexdigest()}" if scope else None
     for attempt in range(5):
         keys = discover()

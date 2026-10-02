@@ -83,3 +83,32 @@ FROM parking_player p LEFT JOIN parking_cointransaction t ON t.player_id=p.id
 GROUP BY p.id,p.coin_balance
 HAVING p.coin_balance <> COALESCE(SUM(t.amount),0);
 ```
+
+## 身份比较规则
+
+昵称先执行 NFKC、首尾去空白和 casefold，再写入 `active_nickname_key`。字段使用 MySQL 8 的 `utf8mb4_0900_bin`：大小写由上述规范化处理，重音仍可区分；José 和 Jose 是不同昵称。幂等 scope/key 使用同样的无尾空格折叠的二进制排序规则，按不透明字符串精确比较。迁移 0002 在字段级固定这一要求，不依赖服务器默认排序规则；现有容器的服务器默认值本身已经区分大小写和重音。
+
+## 业务状态机
+
+```mermaid
+stateDiagram-v2
+    [*] --> SCHEDULED: 创建预约
+    SCHEDULED --> ACTIVE: 到时校验通过并创建停车
+    SCHEDULED --> CANCELLED: 玩家在开始前取消
+    SCHEDULED --> CANCELLED_BY_SYSTEM: 车场或类别失效
+    SCHEDULED --> CANCELLED_BY_PLAYER_EXIT: 玩家结束游戏
+    SCHEDULED --> FAILED: 到时校验失败或错过整个时段
+    ACTIVE --> COMPLETED: 自动到期、玩家结束或系统清退
+    state "FAILED_NO_CAPACITY / FAILED_DATA_STALE / FAILED_BALANCE / FAILED_INCOMPATIBLE / FAILED_MISSED" as FAILED
+```
+
+Reservation ACTIVE 期间恰好关联一个 ACTIVE ParkingSession。Session 只有 ACTIVE → COMPLETED，结束时必须原子生成唯一 ParkingCharge；免费单没有 ChargeLine 或金币流水。COMPLETED 不返回 ACTIVE，重试读取已有账单。
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE
+    ACTIVE --> UNAVAILABLE: CLOSED、确定无规则、全部类别 C、连续两次完整同步下架
+    UNAVAILABLE --> ACTIVE: 规则及来源重新通过校验
+```
+
+车场进入 UNAVAILABLE 时结算活动停车、取消未来预约并释放经营权。恢复后维持无主，旧 Claim 历史不会重新激活。玩家 ACTIVE → DELETED 需要显式确认且本人没有活动停车；撤销会话、释放昵称和经营权，但保留原 ID 及其历史收益。

@@ -62,8 +62,8 @@
     {
       "chapter": 8,
       "title": "07:00-08:00 验证与性能实验",
-      "original_narration_seconds": 55.038912,
-      "playback_tempo": 0.9489467586206897,
+      "original_narration_seconds": 54.992472,
+      "playback_tempo": 0.9481460689655172,
       "video_seconds": 60,
       "image": null
     },
@@ -75,11 +75,5 @@
       "video_seconds": 60,
       "image": "mobile.png"
     }
-  ],
-  "verified_container": {
-    "format": "MP4",
-    "video": "H.264 1280x720",
-    "audio": "AAC",
-    "duration_seconds": 540.04644
-  }
+  ]
 }

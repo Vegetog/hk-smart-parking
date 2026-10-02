@@ -5,7 +5,7 @@
 | 模块 | 实际状态与证据 |
 |---|---|
 | 工程与数据库 | MySQL 8.4.11 / InnoDB / READ COMMITTED；全新 verify_hk_parking 空库迁移、真实导入及两玩家 API 闭环成功 |
-| 业务后端 | OPS 01–15 已实现，39 项真实 MySQL 测试通过；见 evidence/tests.xml |
+| 业务后端 | OPS 01–15 已实现，72 项真实 MySQL 测试通过；见 evidence/tests.xml |
 | Gemini | 用户指定外部密钥文件；模型 gemini-3.1-flash-lite 已实际提取；相同完整输入可复用候选，保留逐车场审计 |
 | 车型 | P/M/L/H/C/T/B 七类均有厂家高度和明确版本；H 的错误候选已停用；车型更新不改旧车 |
 | 车场 | 554 个来源已全部处理；47 个车场发布，507 个不支持，最终 0 错误；见 SOURCE_COVERAGE.md |
@@ -23,7 +23,7 @@
 - 索引实验与 API 延迟只证明记录的查询、数据规模与本机环境，不代表生产负载测试。
 - 首批 5 个车场的查询实验和历史截图保留当时状态；后续导入改变车场数量，不能用旧截图推断当前覆盖。
 - API、Gemini、调度和来源失败均可能使某次操作不可用；不伪造空位或来源更新时间。
-- 39 项测试并不表示 PLAN 所有扩展验收目标都已穷尽；另一位成员复现及教师最终格式复核仍保留待办。
+- 72 项测试与 T01–T18 的逐项映射见 ACCEPTANCE.md；不表示所有故障组合均已穷尽，另一位成员复现及教师最终格式复核仍保留待办。
 - 本地实现、报告草稿和视频草稿不等于完成教师平台提交。
 
 ## 主要证据
@@ -38,3 +38,5 @@
 - evidence/ledger-integrity.json：余额与流水、活动车辆/经营权唯一性、已完成停车收费单核对。
 - evidence/query-benchmark.json、api-benchmark.json、map-query-count.json：实验配置和原始测量。
 - docs/report/XXXX-report-draft.pdf、docs/video/parking-technical-demo-draft.mp4：本地交付草稿。
+
+本轮补充验收修复地图非法参数、退出重放，并通过 migration 0002 固定标识比较规则。容器重新构建；最新环境与接口证据见 evidence/runtime-environment.json、evidence/container-audit.json。复现命令与历史测量版本边界见 REPRODUCIBILITY.md。

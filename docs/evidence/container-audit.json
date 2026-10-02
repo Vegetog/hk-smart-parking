@@ -1,0 +1,53 @@
+{
+  "captured_at": "2026-10-02T08:41:37.654388+00:00",
+  "endpoint": "http://127.0.0.1:8080",
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "path": "/api/parking-lots?max_price=NaN",
+      "status": 400
+    },
+    {
+      "path": "/api/parking-lots?max_price=abc",
+      "status": 400
+    },
+    {
+      "path": "/api/parking-lots?height_mm=-1",
+      "status": 400
+    },
+    {
+      "path": "/api/parking-lots?bbox=NaN,1,2,3",
+      "status": 400
+    },
+    {
+      "path": "/api/parking-lots?bbox=114,22,113,23",
+      "status": 400
+    },
+    {
+      "path": "/api/players",
+      "status": 201
+    },
+    {
+      "path": "/api/end-game",
+      "status": 200
+    },
+    {
+      "path": "/api/end-game",
+      "status": 200
+    },
+    {
+      "path": "/api/my/vehicles",
+      "status": 401
+    }
+  ],
+  "endgame_replay_equal": true,
+  "temporary_player_ended": true,
+  "note": "All HTTP checks run against rebuilt Docker api; no credential or session cookie is recorded."
+}

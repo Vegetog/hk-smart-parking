@@ -8,11 +8,12 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from .locking import mutate, resources
+from .locking import mutate, request_digest, resources
 from .models import (
     AuthSession,
     ChargeLine,
     CoinTransaction,
+    IdempotencyRecord,
     ParkingAvailability,
     ParkingCharge,
     ParkingClaim,
@@ -649,7 +650,7 @@ def cleanup_park(park_id, reason, at=None, availability_id=None):
     return mutate(lambda: resources(parks=[park_id]), action)
 
 
-def end_game(player_id, key, now=None):
+def end_game(player_id, key, now=None, client_id=None):
     now = now or timezone.now()
 
     def discover():
@@ -681,6 +682,16 @@ def end_game(player_id, key, now=None):
         AuthSession.objects.filter(player=player, revoked_at__isnull=True).update(revoked_at=now)
         player.status, player.deleted_at, player.active_nickname_key = "DELETED", now, None
         player.save(update_fields=["status", "deleted_at", "active_nickname_key"])
+        if client_id:
+            # An exit receipt is not an authenticated session. It only replays this result
+            # after the browser has processed the session-cookie deletion.
+            IdempotencyRecord.objects.create(
+                scope=f"exit:{client_id}",
+                key=key,
+                request_hash=request_digest({"op": "end_game"}),
+                response={"ended": True},
+                status_code=200,
+            )
         return {"ended": True}
 
     return mutate(discover, action, scope=f"player:{player_id}", key=key, payload={"op": "end_game"})

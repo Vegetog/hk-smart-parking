@@ -1,7 +1,9 @@
 import json
 import logging
+import math
 import secrets
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 from django.conf import settings
@@ -12,9 +14,10 @@ from django.middleware.csrf import get_token
 from django.utils import timezone
 
 from . import services as s
-from .locking import mutate, resources
+from .locking import mutate, request_digest, resources
 from .models import (
     CoinTransaction,
+    IdempotencyRecord,
     ParkingAvailability,
     ParkingClaim,
     ParkingLot,
@@ -102,7 +105,7 @@ def health(request):
 @endpoint(["POST"], auth=False)
 def auth_action(request, operation):
     client = request.COOKIES.get("parking_client")
-    s.require(client and len(client) <= 100, "请先加载首页以初始化会话", 400)
+    s.require(client and len(client) <= 90, "请先加载首页以初始化会话", 400)
     fn = s.register if operation == "register" else s.login
     data, status = fn(request.data["nickname"], client, key(request))
     out = JsonResponse({"player": data}, status=status)
@@ -225,14 +228,26 @@ def lots(request, park_id=None):
         qs = qs.filter(availability__type_id=code, availability__is_playable=True)
     if request.GET.get("bbox"):
         west, south, east, north = map(float, request.GET["bbox"].split(","))
+        s.require(
+            all(math.isfinite(x) for x in (west, south, east, north))
+            and -180 <= west <= east <= 180
+            and -90 <= south <= north <= 90,
+            "地图边界需要有序且有效的经纬度",
+        )
         qs = qs.filter(longitude__gte=west, longitude__lte=east, latitude__gte=south, latitude__lte=north)
     offset = max(0, int(request.GET.get("offset", 0)))
     limit = min(100, max(1, int(request.GET.get("limit", 50))))
     # Filter height/price/vacancy against the same category, not unrelated joined rows.
     rows = []
     height = int(request.GET.get("height_mm", 0))
+    s.require(height >= 0, "车辆高度不能为负数")
     max_price = request.GET.get("max_price")
-    from decimal import Decimal
+    try:
+        price_limit = Decimal(max_price) if max_price is not None else None
+    except InvalidOperation:
+        raise s.DomainError("最高费用必须是有效数值") from None
+    if price_limit is not None:
+        s.require(price_limit.is_finite() and price_limit >= 0, "最高费用必须是非负有限数值")
 
     map_categories = (
         ParkingAvailability.objects.filter(service_category="HOURLY")
@@ -273,9 +288,7 @@ def lots(request, park_id=None):
             ]
         if max_price is not None:
             matches = [
-                a
-                for a in matches
-                if a["hourly_max"] is not None and Decimal(a["hourly_max"]) <= Decimal(max_price)
+                a for a in matches if a["hourly_max"] is not None and Decimal(a["hourly_max"]) <= price_limit
             ]
         if request.GET.get("available") == "1":
             matches = [a for a in matches if a["can_operate"]]
@@ -468,10 +481,24 @@ def wallet(request):
     )
 
 
-@endpoint(["POST"])
+@endpoint(["POST"], auth=False)
 def end_game(request):
     s.require(request.data.get("confirm") is True, "请明确确认结束游戏")
-    out = response(s.end_game(request.player.pk, key(request)))
+    client_id = request.COOKIES.get("parking_client")
+    s.require(client_id and len(client_id) <= 90, "请先加载首页以初始化会话")
+    try:
+        player = s.authenticate(request.COOKIES.get("parking_session"))
+    except DomainError:
+        receipt = IdempotencyRecord.objects.filter(
+            scope=f"exit:{client_id}",
+            key=key(request),
+            request_hash=request_digest({"op": "end_game"}),
+        ).first()
+        if not receipt:
+            raise
+        out = JsonResponse(receipt.response, status=receipt.status_code)
+    else:
+        out = response(s.end_game(player.pk, key(request), client_id=client_id))
     out.delete_cookie("parking_session", samesite="Lax")
     return out
 

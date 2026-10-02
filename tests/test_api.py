@@ -56,6 +56,21 @@ def test_purchase_api_idempotency(world):
     assert CoinTransaction.objects.filter(type="VEHICLE_PURCHASE").count() == 1
 
 
+def test_end_game_can_replay_after_cookie_revocation_without_restoring_access(world):
+    client, csrf = signed_client(world)
+    kwargs = dict(content_type="application/json", HTTP_X_CSRFTOKEN=csrf, HTTP_IDEMPOTENCY_KEY="exit-once")
+    first = client.post("/api/end-game", {"confirm": True}, **kwargs)
+    assert first.status_code == 200
+    replay = client.post("/api/end-game", {"confirm": True}, **kwargs)
+    assert replay.status_code == 200 and replay.json() == first.json()
+    assert client.get("/api/my/vehicles").status_code == 401
+    kwargs["HTTP_IDEMPOTENCY_KEY"] = "unknown-exit"
+    assert client.post("/api/end-game", {"confirm": True}, **kwargs).status_code == 401
+    kwargs["HTTP_IDEMPOTENCY_KEY"] = "exit-once"
+    client.cookies["parking_client"] = "different-browser"
+    assert client.post("/api/end-game", {"confirm": True}, **kwargs).status_code == 401
+
+
 def test_registration_rolls_back_on_session_failure(world):
     before = (Player.objects.count(), CoinTransaction.objects.count(), ParkingClaim.objects.count())
     with patch.object(AuthSession.objects, "create", side_effect=RuntimeError("injected failure")):

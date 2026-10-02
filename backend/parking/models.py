@@ -8,7 +8,9 @@ class ResourceLock(models.Model):
 
 class Player(models.Model):
     nickname = models.CharField(max_length=40)
-    active_nickname_key = models.CharField(max_length=120, unique=True, null=True)
+    active_nickname_key = models.CharField(
+        max_length=120, unique=True, null=True, db_collation="utf8mb4_0900_bin"
+    )
     coin_balance = models.BigIntegerField(default=0)  # 1 coin = 100 minor units
     status = models.CharField(max_length=12, default="ACTIVE")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -276,8 +278,8 @@ class ChargeLine(models.Model):
 
 
 class IdempotencyRecord(models.Model):
-    scope = models.CharField(max_length=100)
-    key = models.CharField(max_length=100)
+    scope = models.CharField(max_length=100, db_collation="utf8mb4_0900_bin")
+    key = models.CharField(max_length=100, db_collation="utf8mb4_0900_bin")
     request_hash = models.CharField(max_length=64)
     response = models.JSONField(null=True)
     status_code = models.PositiveSmallIntegerField(default=200)

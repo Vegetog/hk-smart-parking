@@ -41,3 +41,14 @@ def test_coverage_and_money():
     start = datetime(2026, 10, 2, 15, 30, tzinfo=timezone.utc)
     assert open_during(full, start, start + timedelta(hours=2))
     assert not open_during([], start, start + timedelta(hours=2))
+
+
+def test_interval_scan_matches_small_bruteforce_reference():
+    import random
+
+    rng = random.Random(5003)
+    for _ in range(250):
+        intervals = [tuple(sorted(rng.sample(range(21), 2))) for _ in range(rng.randrange(12))]
+        lower, upper = sorted(rng.sample(range(21), 2))
+        reference = max(sum(start <= t < end for start, end in intervals) for t in range(lower, upper))
+        assert max_overlap(intervals, lower, upper) == reference

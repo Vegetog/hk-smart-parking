@@ -76,7 +76,7 @@ npm run build
 
 ## 文档
 
-[实施计划](PLAN.md) · [设计决策](docs/decisions.md) · [接口](docs/API.md) · [数据库](docs/DATABASE.md) · [来源及许可](docs/SOURCES.md) · [进度与证据](docs/STATUS.md) · [完整来源覆盖](docs/SOURCE_COVERAGE.md)
+[逐项验收](docs/ACCEPTANCE.md) · [复现与版本](docs/REPRODUCIBILITY.md) · [实施计划](PLAN.md) · [设计决策](docs/decisions.md) · [接口](docs/API.md) · [数据库](docs/DATABASE.md) · [来源及许可](docs/SOURCES.md) · [进度与证据](docs/STATUS.md) · [完整来源覆盖](docs/SOURCE_COVERAGE.md)
 
 ## 数据署名
 
