@@ -1,0 +1,21 @@
+services:
+  db:
+    image: mysql:8.4
+    command: ["--transaction-isolation=READ-COMMITTED", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_as_cs"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hk_parking}
+      MYSQL_USER: ${MYSQL_USER:-parking}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-parking_local_only}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_local_only}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3308}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/mysql-init.sql:/docker-entrypoint-initdb.d/01-test-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  mysql_data:

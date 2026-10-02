@@ -1,0 +1,26 @@
+{
+  "type_id": "H",
+  "brand": "Isuzu",
+  "model_name": "CYH52",
+  "variant": "CYH52TXZ-7S-VI-C 30噸原廠車陣，未加裝貨箱",
+  "height_mm": 3075,
+  "source_url": "https://www.isuzu.com.hk/uploads/series/3/product/10/6a387101-6278-43c2-84ef-d6a0cb382224.pdf",
+  "evidence_quote": "全高 (毫米) Overall Height (mm) 3,085 3,075",
+  "provenance": {
+    "raw_import_id": 15,
+    "source_sha256": "b570ea671f152a6ef4db0184e64ae2130cb5debbf69316c207b9c8da364814ff",
+    "model": "gemini-3.1-flash-lite",
+    "schema": "vehicle-height-v1",
+    "variant_evidence": "CYH52TXZ-7S-VI-C",
+    "reviewed_expected_height_mm": 3075,
+    "scope": "CYH52TXZ-7S-VI-C 30噸原廠車陣，未加裝貨箱",
+    "source_vehicle_class": "HGV",
+    "mapping_reason": "政府 HGV；厂家 30 吨 CYH52TXZ 原厂车架。不能套用加装货箱高度。"
+  },
+  "retrieved_at": "2026-10-02T07:07:22.500252+00:00",
+  "mapping": {
+    "source_vehicle_class": "HGV",
+    "registration_match": "CYH52TXZ-7S-VI-C",
+    "mapping_reason": "政府 HGV；厂家 30 吨 CYH52TXZ 原厂车架。不能套用加装货箱高度。"
+  }
+}

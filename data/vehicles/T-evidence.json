@@ -1,0 +1,24 @@
+{
+  "type_id": "T",
+  "brand": "Isuzu",
+  "model_name": "EXZ52",
+  "variant": "EXZ52KZ-16S-VI-C 拖頭，未接掛車",
+  "height_mm": 3020,
+  "source_url": "https://www.isuzu.com.hk/uploads/series/4/product/12/4aa9361b-8249-473a-a74b-4c0e7afc3acc.pdf",
+  "evidence_quote": "全高 (毫米) Overall Height (mm) 3,020",
+  "provenance": {
+    "raw_import_id": 12,
+    "source_sha256": "40182b78b04cc283ef66ec2fa6693b26b324b286fc53af6864bb628bd2b685de",
+    "model": "gemini-3.1-flash-lite",
+    "schema": "vehicle-height-v1",
+    "variant_evidence": "型號 Model EXZ52KZ-16S-VI-C",
+    "reviewed_expected_height_mm": 3020,
+    "scope": "EXZ52KZ-16S-VI-C 拖頭，未接掛車"
+  },
+  "retrieved_at": "2026-10-02T06:52:14.845000+00:00",
+  "mapping": {
+    "source_vehicle_class": "manufacturer: heavy tractor",
+    "registration_match": "EXZ52KZ-16S-VI-C",
+    "mapping_reason": "本月政府 CSV 未匹配；厂家明确 44 吨重型拖头，映射货柜拖头 T，未接挂车。"
+  }
+}

@@ -1,0 +1,30 @@
+[project]
+name = "hk-smart-parking"
+version = "0.1.0"
+description = "DSC5003 Hong Kong parking coursework simulation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "Django>=5.2,<5.3",
+  "mysqlclient>=2.2,<3",
+  "httpx[socks]>=0.28,<1",
+  "pydantic>=2.11,<3",
+  "beautifulsoup4>=4.13,<5",
+  "python-dotenv>=1.1,<2",
+  "gunicorn>=23,<24",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<9", "pytest-django>=4.11,<5", "ruff>=0.11,<1"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["backend"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]

@@ -1,0 +1,21 @@
+{
+  "verification": "real wall clock; live government source; automatic scheduler",
+  "reservation": {
+    "id": 1,
+    "start_at": "2026-10-02 07:35:00+00:00",
+    "end_at": "2026-10-02 07:40:00+00:00",
+    "status": "COMPLETED",
+    "failure_reason": ""
+  },
+  "session": {
+    "id": 3,
+    "started_at": "2026-10-02 07:35:02.787431+00:00",
+    "ended_at": "2026-10-02 07:40:00+00:00",
+    "status": "COMPLETED",
+    "end_reason": "SCHEDULED"
+  },
+  "charge": {
+    "id": 3,
+    "total_fee_coins": 0
+  }
+}

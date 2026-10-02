@@ -1,0 +1,21 @@
+{
+  "type_id": "P",
+  "brand": "Toyota",
+  "model_name": "Camry HEV",
+  "variant": "香港 Camry HEV E-CVT",
+  "height_mm": 1455,
+  "source_url": "https://www.toyota.com.hk/en/our-vehicles/camry",
+  "evidence_quote": "Overall Length x Overall Width x Overall Height (mm): 4,920 x 1,840 x 1,455",
+  "provenance": {
+    "raw_import_id": 1,
+    "source_sha256": "7b602130314d15840ada271c3efe90339152d7ea786dc9cc3b1597cb9f2d7c32",
+    "model": "gemini-3.1-flash-lite",
+    "schema": "vehicle-height-v1",
+    "variant_evidence": "Camry HEV",
+    "reviewed_expected_height_mm": 1455,
+    "scope": "香港 Camry HEV E-CVT",
+    "source_vehicle_class": "Private Car",
+    "mapping_reason": "政府 Private Car；厂家香港 Camry HEV 为私家房车。"
+  },
+  "retrieved_at": "2026-10-02T07:47:52.809424+00:00"
+}

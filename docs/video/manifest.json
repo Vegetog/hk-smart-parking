@@ -1,0 +1,85 @@
+{
+  "duration_seconds": 540,
+  "narration": "macOS Tingting synthetic speech",
+  "status": "technical draft; team details and final distribution pending",
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "00:00-01:00 项目问题与边界",
+      "original_narration_seconds": 53.358095,
+      "playback_tempo": 0.9199671551724138,
+      "video_seconds": 60,
+      "image": "home.png"
+    },
+    {
+      "chapter": 2,
+      "title": "01:00-02:00 数据如何进入系统",
+      "original_narration_seconds": 51.980045,
+      "playback_tempo": 0.8962076724137931,
+      "video_seconds": 60,
+      "image": "container-home.png"
+    },
+    {
+      "chapter": 3,
+      "title": "02:00-03:00 车型、注册与购车",
+      "original_narration_seconds": 47.436417,
+      "playback_tempo": 0.8178692586206896,
+      "video_seconds": 60,
+      "image": "garage.png"
+    },
+    {
+      "chapter": 4,
+      "title": "03:00-04:00 停车与有效空位",
+      "original_narration_seconds": 50.547755,
+      "playback_tempo": 0.8715130172413793,
+      "video_seconds": 60,
+      "image": "paid-start.png"
+    },
+    {
+      "chapter": 5,
+      "title": "04:00-05:00 事务与幂等",
+      "original_narration_seconds": 72.309433,
+      "playback_tempo": 1.2467143620689656,
+      "video_seconds": 60,
+      "image": null
+    },
+    {
+      "chapter": 6,
+      "title": "05:00-06:00 收费与经营收益",
+      "original_narration_seconds": 51.924172,
+      "playback_tempo": 0.8952443448275862,
+      "video_seconds": 60,
+      "image": "paid-settlement.png"
+    },
+    {
+      "chapter": 7,
+      "title": "06:00-07:00 预约、调度与清退",
+      "original_narration_seconds": 51.946349,
+      "playback_tempo": 0.8956267068965517,
+      "video_seconds": 60,
+      "image": "reservation-completed.png"
+    },
+    {
+      "chapter": 8,
+      "title": "07:00-08:00 验证与性能实验",
+      "original_narration_seconds": 55.038912,
+      "playback_tempo": 0.9489467586206897,
+      "video_seconds": 60,
+      "image": null
+    },
+    {
+      "chapter": 9,
+      "title": "08:00-09:00 复现与局限",
+      "original_narration_seconds": 57.094785,
+      "playback_tempo": 0.9843928448275863,
+      "video_seconds": 60,
+      "image": "mobile.png"
+    }
+  ],
+  "verified_container": {
+    "format": "MP4",
+    "video": "H.264 1280x720",
+    "audio": "AAC",
+    "duration_seconds": 540.04644
+  }
+}

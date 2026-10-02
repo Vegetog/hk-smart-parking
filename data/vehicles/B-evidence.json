@@ -1,0 +1,24 @@
+{
+  "type_id": "B",
+  "brand": "Toyota",
+  "model_name": "Coaster",
+  "variant": "香港 Diesel public light bus - automatic",
+  "height_mm": 2703,
+  "source_url": "https://www.toyota.com.hk/en/our-vehicles/coaster",
+  "evidence_quote": "Overall Length x Overall Width x Overall Height (mm): 6,990 x 2,080 x 2,703",
+  "provenance": {
+    "raw_import_id": 13,
+    "source_sha256": "67ee7b4277d1f828363c087da2f0eb2203eb746350fce3e95afb30dbc4c177bf",
+    "model": "gemini-3.1-flash-lite",
+    "schema": "vehicle-height-v1",
+    "variant_evidence": "Diesel public light bus - automatic",
+    "reviewed_expected_height_mm": 2703,
+    "scope": "香港 Diesel public light bus - automatic"
+  },
+  "retrieved_at": "2026-10-02T06:52:42.112837+00:00",
+  "mapping": {
+    "source_vehicle_class": "Public Light Bus",
+    "registration_match": "COASTER",
+    "mapping_reason": "政府 Public Light Bus；选厂家 public light bus automatic 版本。"
+  }
+}

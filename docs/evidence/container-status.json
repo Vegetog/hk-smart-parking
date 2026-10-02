@@ -1,0 +1,34 @@
+[
+  {
+    "Service": "api",
+    "State": "running",
+    "Health": "healthy",
+    "Status": "Up 10 minutes (healthy)",
+    "Image": "hk-smart-parking-api",
+    "Ports": "8000/tcp"
+  },
+  {
+    "Service": "db",
+    "State": "running",
+    "Health": "healthy",
+    "Status": "Up 2 hours (healthy)",
+    "Image": "mysql:8.4",
+    "Ports": "33060/tcp, 127.0.0.1:3308->3306/tcp"
+  },
+  {
+    "Service": "scheduler",
+    "State": "running",
+    "Health": "",
+    "Status": "Up About a minute",
+    "Image": "hk-smart-parking-scheduler",
+    "Ports": "8000/tcp"
+  },
+  {
+    "Service": "web",
+    "State": "running",
+    "Health": "",
+    "Status": "Up 23 minutes",
+    "Image": "hk-smart-parking-web",
+    "Ports": "127.0.0.1:8080->80/tcp"
+  }
+]

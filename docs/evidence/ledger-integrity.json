@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-10-02T08:02:14.066785+00:00",
+  "checks": {
+    "wallet_mismatches": [],
+    "duplicate_active_vehicle": [],
+    "duplicate_active_claim": [],
+    "completed_without_charge": []
+  },
+  "passed": true
+}

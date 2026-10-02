@@ -1,0 +1,24 @@
+{
+  "type_id": "L",
+  "brand": "Toyota",
+  "model_name": "HIACE",
+  "variant": "香港 Luxury Automatic",
+  "height_mm": 1990,
+  "source_url": "https://www.toyota.com.hk/en/our-vehicles/hiace",
+  "evidence_quote": "Overall Length x Overall Width x Overall Height (mm): 5,265 x 1,950 x 1,990",
+  "provenance": {
+    "raw_import_id": 7,
+    "source_sha256": "d94bd11ce8bfe20f8b140b047649e60f4e3fd2583239ff990aaee1fcc32addf5",
+    "model": "gemini-3.1-flash-lite",
+    "schema": "vehicle-height-v1",
+    "variant_evidence": "HIACE Luxury (Automatic)",
+    "reviewed_expected_height_mm": 1990,
+    "scope": "香港 Luxury Automatic"
+  },
+  "retrieved_at": "2026-10-02T06:51:16.515360+00:00",
+  "mapping": {
+    "source_vehicle_class": "LGV",
+    "registration_match": "HIACE",
+    "mapping_reason": "政府 LGV + VAN；厂家香港 HIACE 对应轻型货车。"
+  }
+}

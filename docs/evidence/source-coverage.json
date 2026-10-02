@@ -1,0 +1,62 @@
+{
+  "captured_at": "2026-10-02T08:10:31.360729+00:00",
+  "source_url": "http://resource.data.one.gov.hk/td/carpark/basic_info_all.json",
+  "source_park_count": 554,
+  "unique_extraction_inputs": 316,
+  "current_input_extraction_status": {
+    "NO_SUPPORTED_RATE": 507,
+    "PASS": 47
+  },
+  "published_active_parks": 47,
+  "categories": {
+    "P": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 38,
+      "fresh_exact_positive_capacity": 13,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    },
+    "M": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 25,
+      "fresh_exact_positive_capacity": 3,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    },
+    "L": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 22,
+      "fresh_exact_positive_capacity": 1,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    },
+    "H": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 16,
+      "fresh_exact_positive_capacity": 0,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    },
+    "C": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 11,
+      "fresh_exact_positive_capacity": 0,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    },
+    "T": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 12,
+      "fresh_exact_positive_capacity": 0,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    },
+    "B": {
+      "purchasable_vehicle_models": 1,
+      "published_availability": 13,
+      "fresh_exact_positive_capacity": 1,
+      "note": "Capacity evidence only; actual writes also verify opening, vehicle, owner and balance."
+    }
+  },
+  "errors": [],
+  "last_successful_basic_run": {
+    "id": 7,
+    "success": true,
+    "finished_at": "2026-10-02 08:10:10.710940+00:00"
+  },
+  "scope": "Live source snapshot; counts change with source updates. ERROR is not NO_SUPPORTED_RATE."
+}

@@ -1,0 +1,37 @@
+services:
+  api:
+    build: .
+    environment: &app_env
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hk_parking}
+      MYSQL_USER: ${MYSQL_USER:-parking}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-parking_local_only}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env before sharing}
+      DJANGO_DEBUG: 0
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      GEMINI_API_KEY_FILE: /run/secrets/gemini_key
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+    command: ["sh", "-c", "python backend/manage.py migrate && exec gunicorn --chdir backend --bind 0.0.0.0:8000 --workers 2 --timeout 120 config.wsgi:application"]
+    secrets: [gemini_key]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 5s
+      retries: 20
+  scheduler:
+    build: .
+    environment: *app_env
+    command: ["python", "backend/manage.py", "run_scheduler"]
+    secrets: [gemini_key]
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      api: {condition: service_healthy}
+secrets:
+  gemini_key:
+    file: ${GEMINI_API_KEY_FILE:-../key}

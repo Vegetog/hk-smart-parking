@@ -1,0 +1,24 @@
+{
+  "type_id": "M",
+  "brand": "Honda",
+  "model_name": "PCX160",
+  "variant": "香港 2025YM PCX160",
+  "height_mm": 1125,
+  "source_url": "https://www.honda-hk.com/product/pcx160",
+  "evidence_quote": "1,935mm × 740mm × 1,125 mm",
+  "provenance": {
+    "raw_import_id": 6,
+    "source_sha256": "f8138b65d23ed891e4f9618f9bb6c7e33a1a3d71eb6d8e76a8111a58110290ea",
+    "model": "gemini-3.1-flash-lite",
+    "schema": "vehicle-height-v1",
+    "variant_evidence": "2025YM",
+    "reviewed_expected_height_mm": 1125,
+    "scope": "香港 2025YM PCX160"
+  },
+  "retrieved_at": "2026-10-02T06:50:09.791771+00:00",
+  "mapping": {
+    "source_vehicle_class": "Motorcycle",
+    "registration_match": "PCX160",
+    "mapping_reason": "政府 Motorcycle + SOLO；厂家 PCX160 整车。"
+  }
+}
