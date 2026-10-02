@@ -7,13 +7,13 @@ from zoneinfo import ZoneInfo
 
 HK = ZoneInfo("Asia/Hong_Kong")
 TYPE_NAMES = {
-    "P": "私家車 / 客貨車",
-    "M": "電單車",
-    "L": "輕型貨車",
-    "H": "重型貨車",
-    "C": "旅遊巴 / 巴士",
-    "T": "貨櫃車",
-    "B": "小巴",
+    "P": "Private car / van",
+    "M": "Motorcycle",
+    "L": "Light goods vehicle",
+    "H": "Heavy goods vehicle",
+    "C": "Coach / bus",
+    "T": "Container vehicle",
+    "B": "Light bus",
 }
 
 
@@ -62,7 +62,7 @@ def rule_at(rules, at):
         r for r in rules if local.weekday() in r["weekdays"] and r["start_minute"] <= minute < r["end_minute"]
     ]
     if len(matches) != 1:
-        raise DomainError("该时段没有唯一且有效的费率", code="RATE_GAP")
+        raise DomainError("No unique valid rate covers this time period.", code="RATE_GAP")
     return matches[0]
 
 

@@ -43,4 +43,4 @@ python scripts/build_report.py
 python scripts/build_video.py
 ```
 
-报告/视频脚本需 ReportLab、Arial Unicode 字体；视频还需 macOS Tingting 语音、pdftoppm、ffmpeg 和 ffprobe。这些是作者机器上的材料生成依赖，不是网站运行依赖。可编辑 Markdown、已生成 PDF 和视频草稿随交付提供；其他系统可以改用当地中文字体和组员配音。
+报告/视频脚本需 ReportLab、Helvetica 内置字体；视频还需 macOS Daniel 英语语音、pdftoppm、ffmpeg 和 ffprobe。这些是作者机器上的材料生成依赖，不是网站运行依赖。可编辑 Markdown、已生成 PDF 和视频草稿随交付提供；其他系统可以改用当地中文字体和组员配音。

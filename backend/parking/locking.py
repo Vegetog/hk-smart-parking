@@ -51,7 +51,9 @@ def request_digest(payload):
 
 def mutate(discover, operation, *, scope=None, key=None, payload=None, status=200):
     if scope is not None and (not key or len(key) > 100):
-        raise DomainError("写操作需要 1–100 字符的 Idempotency-Key", code="IDEMPOTENCY_REQUIRED")
+        raise DomainError(
+            "Write requests require an Idempotency-Key of 1–100 characters.", code="IDEMPOTENCY_REQUIRED"
+        )
     digest = request_digest(payload)
     idem_lock = f"0:idem:{hashlib.sha256(f'{scope}:{key}'.encode()).hexdigest()}" if scope else None
     for attempt in range(5):
@@ -70,7 +72,11 @@ def mutate(discover, operation, *, scope=None, key=None, payload=None, status=20
                     record = IdempotencyRecord.objects.filter(scope=scope, key=key).first()
                     if record:
                         if record.request_hash != digest:
-                            raise DomainError("同一幂等键不能用于不同请求", 409, "IDEMPOTENCY_MISMATCH")
+                            raise DomainError(
+                                "An idempotency key cannot be reused for a different request.",
+                                409,
+                                "IDEMPOTENCY_MISMATCH",
+                            )
                         return record.response, record.status_code
                 result = operation()
                 if scope:
@@ -85,5 +91,9 @@ def mutate(discover, operation, *, scope=None, key=None, payload=None, status=20
                 raise
             time.sleep(0.01 * (attempt + 1))
         except IntegrityError as exc:
-            raise DomainError("资源状态已发生变化，请使用新请求重试", 409, "CONSTRAINT_CONFLICT") from exc
-    raise DomainError("并发状态持续变化，请稍后重试", 409, "RETRYABLE_CONFLICT")
+            raise DomainError(
+                "The resource has changed. Please submit a new request.", 409, "CONSTRAINT_CONFLICT"
+            ) from exc
+    raise DomainError(
+        "Concurrent activity prevented this action. Please try again shortly.", 409, "RETRYABLE_CONFLICT"
+    )

@@ -1,79 +1,79 @@
 {
   "duration_seconds": 540,
-  "narration": "macOS Tingting synthetic speech",
+  "narration": "macOS Daniel synthetic English speech",
   "status": "technical draft; team details and final distribution pending",
   "chapters": [
     {
       "chapter": 1,
-      "title": "00:00-01:00 项目问题与边界",
-      "original_narration_seconds": 53.358095,
-      "playback_tempo": 0.9199671551724138,
+      "title": "00:00–01:00 The problem and the simulation",
+      "original_narration_seconds": 56.523175,
+      "playback_tempo": 0.9745375000000001,
       "video_seconds": 60,
-      "image": "home.png"
+      "image": "english-home.png"
     },
     {
       "chapter": 2,
-      "title": "01:00-02:00 数据如何进入系统",
-      "original_narration_seconds": 51.980045,
-      "playback_tempo": 0.8962076724137931,
+      "title": "01:00–02:00 From source text to validated rules",
+      "original_narration_seconds": 58.646349,
+      "playback_tempo": 1.0111439482758622,
       "video_seconds": 60,
-      "image": "container-home.png"
+      "image": "english-detail.png"
     },
     {
       "chapter": 3,
-      "title": "02:00-03:00 车型、注册与购车",
-      "original_narration_seconds": 47.436417,
-      "playback_tempo": 0.8178692586206896,
+      "title": "02:00–03:00 Vehicle classes and specific versions",
+      "original_narration_seconds": 60.434195,
+      "playback_tempo": 1.0419688793103448,
       "video_seconds": 60,
-      "image": "garage.png"
+      "image": "english-garage.png"
     },
     {
       "chapter": 4,
-      "title": "03:00-04:00 停车与有效空位",
-      "original_narration_seconds": 50.547755,
-      "playback_tempo": 0.8715130172413793,
+      "title": "03:00–04:00 Availability before a write",
+      "original_narration_seconds": 59.903129,
+      "playback_tempo": 1.0328125689655172,
       "video_seconds": 60,
-      "image": "paid-start.png"
+      "image": "english-detail.png"
     },
     {
       "chapter": 5,
-      "title": "04:00-05:00 事务与幂等",
-      "original_narration_seconds": 72.309433,
-      "playback_tempo": 1.2467143620689656,
+      "title": "04:00–05:00 Transactions and concurrent requests",
+      "original_narration_seconds": 63.898685,
+      "playback_tempo": 1.1017014655172415,
       "video_seconds": 60,
       "image": null
     },
     {
       "chapter": 6,
-      "title": "05:00-06:00 收费与经营收益",
-      "original_narration_seconds": 51.924172,
-      "playback_tempo": 0.8952443448275862,
+      "title": "05:00–06:00 Charging and operator income",
+      "original_narration_seconds": 56.717098,
+      "playback_tempo": 0.977881,
       "video_seconds": 60,
-      "image": "paid-settlement.png"
+      "image": "english-parking.png"
     },
     {
       "chapter": 7,
-      "title": "06:00-07:00 预约、调度与清退",
-      "original_narration_seconds": 51.946349,
-      "playback_tempo": 0.8956267068965517,
+      "title": "06:00–07:00 Reservations and cleanup",
+      "original_narration_seconds": 60.235374,
+      "playback_tempo": 1.0385409310344829,
       "video_seconds": 60,
-      "image": "reservation-completed.png"
+      "image": "english-reservations.png"
     },
     {
       "chapter": 8,
-      "title": "07:00-08:00 验证与性能实验",
-      "original_narration_seconds": 54.992472,
-      "playback_tempo": 0.9481460689655172,
+      "title": "07:00–08:00 Verification and the query experiment",
+      "original_narration_seconds": 62.798458,
+      "playback_tempo": 1.0827320344827585,
       "video_seconds": 60,
       "image": null
     },
     {
       "chapter": 9,
-      "title": "08:00-09:00 复现与局限",
-      "original_narration_seconds": 57.094785,
-      "playback_tempo": 0.9843928448275863,
+      "title": "08:00–09:00 Delivery and remaining review",
+      "original_narration_seconds": 64.073968,
+      "playback_tempo": 1.1047235862068965,
       "video_seconds": 60,
-      "image": "mobile.png"
+      "image": "english-mobile.png"
     }
   ]
 }

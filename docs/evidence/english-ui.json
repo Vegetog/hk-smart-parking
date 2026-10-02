@@ -1,0 +1,17 @@
+{
+  "captured_at": "2026-10-02T09:04:23.734016+00:00",
+  "language": "en",
+  "public_parks_checked": 47,
+  "model_labels_checked": 7,
+  "invalid_filter_status": 400,
+  "invalid_filter_message": "The maximum rate must be a finite, non-negative number.",
+  "desktop_viewport": {
+    "width": 1280,
+    "scroll_width": 1280
+  },
+  "mobile_viewport": {
+    "width": 390,
+    "scroll_width": 390
+  },
+  "note": "Source evidence and user-entered nicknames retain their original language; screenshots capture English display content. No source facts or historical transactions were rewritten."
+}

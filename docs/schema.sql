@@ -188,3 +188,6 @@ ALTER TABLE `parking_idempotencyrecord` MODIFY `scope` varchar(100) NOT NULL COL
 -- Alter field active_nickname_key on player
 --
 ALTER TABLE `parking_player` MODIFY `active_nickname_key` varchar(120) NULL COLLATE `utf8mb4_0900_bin`;
+
+-- Migration 0003 is a Python data migration for English source addresses and vehicle labels.
+-- Run manage.py migrate to apply it; it does not alter the table schema.

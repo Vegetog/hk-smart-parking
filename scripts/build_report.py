@@ -1,19 +1,15 @@
-"""Render editable report Markdown to a paginated CJK PDF using bundled Python."""
+"""Render editable report Markdown to a paginated English PDF using bundled Python."""
 import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, KeepTogether
 
 root=Path(__file__).resolve().parents[1]
-font=Path('/System/Library/Fonts/Supplemental/Arial Unicode.ttf')
-pdfmetrics.registerFont(TTFont('CJK',str(font)))
-style=ParagraphStyle('Body',fontName='CJK',fontSize=10.5,leading=17,textColor=colors.HexColor('#253d35'),spaceAfter=8,wordWrap='CJK',allowWidows=0,allowOrphans=0)
+
+style=ParagraphStyle('Body',fontName='Helvetica',fontSize=10.5,leading=17,textColor=colors.HexColor('#253d35'),spaceAfter=8,wordWrap=None,allowWidows=0,allowOrphans=0)
 h1=ParagraphStyle('Title',parent=style,fontSize=26,leading=36,spaceAfter=18)
 h2=ParagraphStyle('Heading',parent=style,fontSize=16,leading=23,spaceBefore=20,spaceAfter=10,keepWithNext=True)
 small=ParagraphStyle('Caption',parent=style,fontSize=8.5,leading=13,textColor=colors.HexColor('#68766d'))
@@ -36,8 +32,8 @@ for block in source.read_text().split('\n\n'):
 
 def footer(canvas, doc):
     canvas.setStrokeColor(colors.HexColor('#d5ddd5')); canvas.line(48,43,547,43)
-    canvas.setFont('CJK',8);canvas.setFillColor(colors.HexColor('#68766d'))
-    canvas.drawString(48,29,'DSC5003 / 泊嶼 / 技术草稿：团队信息和最终交付链接待补')
+    canvas.setFont('Helvetica',8);canvas.setFillColor(colors.HexColor('#68766d'))
+    canvas.drawString(48,29,'DSC5003 / ParkLab / Draft: group details and final delivery links pending')
     canvas.drawRightString(547,29,str(doc.page))
-SimpleDocTemplate(str(out),pagesize=(595.28,841.89),rightMargin=54,leftMargin=54,topMargin=45,bottomMargin=61,title='泊嶼 DSC5003 技术报告草稿',author='DSC5003 Project').build(story,onFirstPage=footer,onLaterPages=footer)
+SimpleDocTemplate(str(out),pagesize=(595.28,841.89),rightMargin=54,leftMargin=54,topMargin=45,bottomMargin=61,title='ParkLab DSC5003 Technical Report Draft',author='DSC5003 Project').build(story,onFirstPage=footer,onLaterPages=footer)
 print(out)

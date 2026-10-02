@@ -14,6 +14,7 @@ from django.middleware.csrf import get_token
 from django.utils import timezone
 
 from . import services as s
+from .display import english_message, english_variant
 from .locking import mutate, request_digest, resources
 from .models import (
     CoinTransaction,
@@ -37,20 +38,22 @@ def endpoint(methods, auth=True):
         @wraps(fn)
         def wrapped(request, **kwargs):
             if request.method not in methods:
-                return JsonResponse({"detail": "不支持此请求方法"}, status=405)
+                return JsonResponse({"detail": "Method not allowed."}, status=405)
             try:
                 request.player = s.authenticate(request.COOKIES.get("parking_session")) if auth else None
                 request.data = json.loads(request.body or b"{}") if request.method == "POST" else {}
                 if not isinstance(request.data, dict):
-                    raise DomainError("请求需要 JSON 对象")
+                    raise DomainError("The request body must be a JSON object.")
                 return fn(request, **kwargs)
             except DomainError as exc:
                 return JsonResponse({"detail": exc.detail, "code": exc.code}, status=exc.status)
             except (ValueError, TypeError, KeyError, json.JSONDecodeError):
-                return JsonResponse({"detail": "请求字段或时间格式无效"}, status=400)
+                return JsonResponse({"detail": "Invalid request fields or timestamp format."}, status=400)
             except Exception:
                 logger.exception("Request failed; mutation transaction rolled back")
-                return JsonResponse({"detail": "服务暂时发生错误，请稍后重试"}, status=500)
+                return JsonResponse(
+                    {"detail": "The service encountered an error. Please try again later."}, status=500
+                )
 
         return wrapped
 
@@ -105,7 +108,7 @@ def health(request):
 @endpoint(["POST"], auth=False)
 def auth_action(request, operation):
     client = request.COOKIES.get("parking_client")
-    s.require(client and len(client) <= 90, "请先加载首页以初始化会话", 400)
+    s.require(client and len(client) <= 90, "Load the home page first to initialise your session.", 400)
     fn = s.register if operation == "register" else s.login
     data, status = fn(request.data["nickname"], client, key(request))
     out = JsonResponse({"player": data}, status=status)
@@ -119,7 +122,7 @@ def model_json(model):
         "type_code": model.type_id,
         "brand": model.brand,
         "name": model.model_name,
-        "variant": model.variant,
+        "variant": english_variant(model.variant),
         "height_mm": model.height_mm,
         "price_minor": model.purchase_price,
         "price": money_text(model.purchase_price),
@@ -187,7 +190,7 @@ def park_json(park, now, detail=False):
     )
     data = {
         "id": park.pk,
-        "name": park.name_tc or park.name_en,
+        "name": park.name_en or park.name_tc,
         "name_en": park.name_en,
         "district": park.district,
         "address": park.address,
@@ -214,7 +217,7 @@ def lots(request, park_id=None):
     qs = ParkingLot.objects.filter(operational_status="ACTIVE", availability__rates__enabled=True).distinct()
     if park_id:
         park = qs.filter(pk=park_id).first()
-        s.require(park, "停车场不存在或已不可用", 404)
+        s.require(park, "This car park was not found or is no longer available.", 404)
         return JsonResponse(park_json(park, now, True))
     query = request.GET.get("q", "").strip()
     if query:
@@ -232,7 +235,7 @@ def lots(request, park_id=None):
             all(math.isfinite(x) for x in (west, south, east, north))
             and -180 <= west <= east <= 180
             and -90 <= south <= north <= 90,
-            "地图边界需要有序且有效的经纬度",
+            "Map bounds must contain valid, ordered longitude and latitude values.",
         )
         qs = qs.filter(longitude__gte=west, longitude__lte=east, latitude__gte=south, latitude__lte=north)
     offset = max(0, int(request.GET.get("offset", 0)))
@@ -240,14 +243,17 @@ def lots(request, park_id=None):
     # Filter height/price/vacancy against the same category, not unrelated joined rows.
     rows = []
     height = int(request.GET.get("height_mm", 0))
-    s.require(height >= 0, "车辆高度不能为负数")
+    s.require(height >= 0, "Vehicle height cannot be negative.")
     max_price = request.GET.get("max_price")
     try:
         price_limit = Decimal(max_price) if max_price is not None else None
     except InvalidOperation:
-        raise s.DomainError("最高费用必须是有效数值") from None
+        raise s.DomainError("The maximum rate must be a valid number.") from None
     if price_limit is not None:
-        s.require(price_limit.is_finite() and price_limit >= 0, "最高费用必须是非负有限数值")
+        s.require(
+            price_limit.is_finite() and price_limit >= 0,
+            "The maximum rate must be a finite, non-negative number.",
+        )
 
     map_categories = (
         ParkingAvailability.objects.filter(service_category="HOURLY")
@@ -384,7 +390,7 @@ def session_json(session):
         "id": session.pk,
         "vehicle_id": session.vehicle_id,
         "park_id": session.availability.park_id,
-        "park_name": session.availability.park.name_tc or session.availability.park.name_en,
+        "park_name": session.availability.park.name_en or session.availability.park.name_tc,
         "status": session.status,
         "started_at": session.started_at.isoformat(),
         "ended_at": session.ended_at.isoformat() if session.ended_at else None,
@@ -439,11 +445,11 @@ def reservations(request):
                 {
                     "id": r.pk,
                     "vehicle_id": r.vehicle_id,
-                    "park_name": r.availability.park.name_tc or r.availability.park.name_en,
+                    "park_name": r.availability.park.name_en or r.availability.park.name_tc,
                     "start_at": r.start_at.isoformat(),
                     "end_at": r.end_at.isoformat(),
                     "status": r.status,
-                    "failure_reason": r.failure_reason,
+                    "failure_reason": english_message(r.failure_reason),
                     "quoted_rate_version_id": r.rate_version_id,
                 }
                 for r in qs
@@ -483,9 +489,9 @@ def wallet(request):
 
 @endpoint(["POST"], auth=False)
 def end_game(request):
-    s.require(request.data.get("confirm") is True, "请明确确认结束游戏")
+    s.require(request.data.get("confirm") is True, "Please confirm that you want to end your game.")
     client_id = request.COOKIES.get("parking_client")
-    s.require(client_id and len(client_id) <= 90, "请先加载首页以初始化会话")
+    s.require(client_id and len(client_id) <= 90, "Load the home page first to initialise your session.")
     try:
         player = s.authenticate(request.COOKIES.get("parking_session"))
     except DomainError:
@@ -509,7 +515,7 @@ def refresh(request, park_id):
     def lease():
         qs = ParkingAvailability.objects.filter(park_id=park_id)
         latest = qs.order_by("-last_manual_refresh_at").first()
-        s.require(latest, "停车场不存在", 404)
+        s.require(latest, "Car park not found.", 404)
         now = timezone.now()
         if latest.last_manual_refresh_at and (now - latest.last_manual_refresh_at).total_seconds() < 30:
             return {"refresh": False}
@@ -521,5 +527,7 @@ def refresh(request, park_id):
         try:
             sync_vacancy(park_id=park_id)
         except Exception:
-            return JsonResponse({"detail": "刷新暂时失败，已保留上次数据", "cached": True}, status=503)
+            return JsonResponse(
+                {"detail": "Refresh failed. The previous data has been retained.", "cached": True}, status=503
+            )
     return JsonResponse({"refreshed": result["refresh"]})

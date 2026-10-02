@@ -35,7 +35,7 @@ def parallel(actions):
 def test_signup_without_free_park_is_atomic(world):
     world["parks"][2].availability.update(is_playable=False)
     before = (Player.objects.count(), ParkingClaim.objects.count(), CoinTransaction.objects.count())
-    with pytest.raises(DomainError, match="没有可分配"):
+    with pytest.raises(DomainError, match="No car park is available"):
         s.register("No room", "test-client", "no-room")
     assert before == (Player.objects.count(), ParkingClaim.objects.count(), CoinTransaction.objects.count())
 
@@ -251,7 +251,7 @@ def test_booking_cannot_cross_known_closing_time(world):
     # 08:02 HK closure: the 08:01 start is open, but the 08:06 end is not.
     a.opening_rules = [{"weekdays": list(range(7)), "start_minute": 0, "end_minute": 482}]
     a.save()
-    with pytest.raises(DomainError, match="预约跨越"):
+    with pytest.raises(DomainError, match="reservation crosses"):
         s.reserve(
             world["players"][0].pk,
             world["vehicles"][0].pk,

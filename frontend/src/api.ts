@@ -8,7 +8,7 @@ export async function get<T>(path: string): Promise<T> {
     signal: AbortSignal.timeout(30000),
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.detail || "暫時無法載入資料");
+  if (!response.ok) throw new Error(data.detail || "Unable to load data. Please try again.");
   return data as T;
 }
 export async function post<T>(
@@ -36,9 +36,9 @@ export async function post<T>(
     }
     const data = await response
       .json()
-      .catch(() => ({ detail: "請重新載入頁面後再試" }));
-    if (!response.ok) throw new Error(data.detail || "操作未完成");
+      .catch(() => ({ detail: "Please reload the page and try again." }));
+    if (!response.ok) throw new Error(data.detail || "The action could not be completed.");
     return data as T;
   }
-  throw new Error("網絡連線中斷");
+  throw new Error("Network connection interrupted.");
 }

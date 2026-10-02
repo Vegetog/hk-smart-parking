@@ -1,123 +1,121 @@
-# 泊嶼：香港真实数据驱动的停车模拟系统
+# ParkLab: Hong Kong Smart Parking
 
-DSC5003 小组项目技术报告 / 待补团队与交付链接的草稿
+DSC5003 Group Project / Technical Report Draft
 
-版本日期：2026-10-02。本文区分已实现代码、实际执行的验证以及尚未完成的课程交付。本系统只模拟金币、经营权和停车，不在现实停车场留位，不涉及真实支付。
+Version date: 2 October 2026. This report separates implemented features, observed verification and pending course deliverables. ParkLab simulates vehicles, coins, operating rights and parking. It does not reserve real spaces or process real payments.
 
-## 1. 小组信息
+## 1. Group information
 
-组号、4-8 名成员姓名及本科专业尚未提供。本节保留待填写状态，不能据此声称已满足最终报告的成员信息要求。课程最终截止日期、提交入口、报告语言及 AI 使用政策也需以教师公布内容为准。
+The group number, names and undergraduate majors of the 4–8 members have not been provided. These fields must be completed before submission. The final deadline, submission portal and any course policy on AI assistance must be checked against the instructor's instructions.
 
-## 2. 贡献声明
+## 2. Contribution statement
 
-现有项目由开发者借助 Codex 和 Gemini 完成工程搭建、数据管道、业务实现与验证。Codex 辅助编写代码和文档；Gemini 用于结构化提取公开停车场备注与厂家车型规格。真实组员的主责、复核、实验、写作及演示贡献应由小组按实际工作填写，不分配虚构姓名或贡献比例。
+The implementation was developed with Codex assistance for code, documentation and verification. Gemini extracts structured candidates from public parking remarks and manufacturer specifications. Actual members must record their own implementation, review, experiments, writing and presentation work. No names, percentages or independent contributions are invented here.
 
-建议按数据与提取、数据库与事务、前端与地图、测试与评估、报告与演示记录提交或文件证据。技术实现可以复用本项目，但提交前每位成员需要理解自己负责的模块，并执行至少一次独立复现。
+Suggested responsibilities are data extraction, database and transaction design, frontend and maps, testing and evaluation, and report and presentation. Each member should understand their assigned modules, retain evidence of their contribution, and independently reproduce the project before final submission.
 
-## 3. 项目概述
+## 3. Project overview
 
-香港公开停车数据提供地址、车型、收费备注与空位，但其原始备注并非统一的可执行价格表，空位数据也不保证实时准确。项目以此构造一个数据库应用场景：用户选择真实车场，在本地系统买车、领取经营权、停车和预约；数据库维护余额与流水一致、资源互斥、历史版本和并发正确性。
+Hong Kong's public parking data contains locations, vehicle categories, availability and free-text remarks. Those remarks are not a uniform executable tariff, and recently downloaded availability is not necessarily fresh. ParkLab uses this setting to demonstrate a database application with consistent balances, resource exclusivity, versioned rules and reliable concurrent transactions.
 
-需求包含 OPS 01-15：昵称注册与登录、地图与详情、购车和回收、经营权、直接停车、结算、预约和取消、预约历史、钱包、经营收益及结束游戏。初始金币为 10,000；首个随机经营权免费，额外经营权每个 1,000，最多同时经营 5 个。玩家不能停在自己当前经营的车场。
+The system implements OPS 01–15: nickname registration and sign-in, map and details, vehicle purchase and recycling, operating rights, immediate parking, settlement, reservations and cancellation, reservation history, wallet, operator income, and ending the game. Players start with 10,000 coins and one randomly assigned car park. Each additional claim costs 1,000 coins; a player can operate up to five parks and cannot park at their own park.
 
-当前已实现上述操作的后端及对应页面。实际源快照包含 554 个停车场，首批演示验证使用 5 个车场，完整导入最终发布 47 个，其余 507 个没有符合本项目范围的规则；最终没有解析错误或未处理项，快照见 docs/evidence/source-coverage.json；来源陈旧的车场仍显示但不可新停车。七类车型 P/M/L/H/C/T/B 均有明确厂家高度来源；这不代表七类均有实时可用的真实车位。
+The recorded full import processed all 554 source parks. It published 47 and classified 507 as having no supported tariff, with no final extraction errors or unattempted records. This is the snapshot in docs/evidence/source-coverage.json, not a promise of present availability. Seven vehicle classes, P/M/L/H/C/T/B, have specific variants and manufacturer height evidence. That does not imply fresh real spaces exist for every class.
 
-![系统首页](../evidence/home.png)
+![English interface showing published car parks and source availability](../evidence/english-home.png)
 
-## 4. 技术设计
+## 4. Technical design
 
-前端采用 React、Vite、TanStack Query 和 OpenLayers。后端为 Django；持久化使用 MySQL 8.4 InnoDB，隔离级别 READ COMMITTED。浏览器只通过项目 API 操作模拟状态，政府同步及 Gemini 请求由后端执行。
+The frontend uses React, Vite, TanStack Query and OpenLayers. Django serves the API; MySQL 8.4 InnoDB persists state at READ COMMITTED isolation. Government synchronisation and Gemini calls run on the backend. Interface text and API messages are English, and source-provided English names and addresses are preferred. Original multilingual evidence is preserved.
 
-数据路径分为四层：原始下载及哈希；模型提取与逐字证据；校验后发布的车型与收费版本；本地玩家和业务状态。模型不能直接操作业务表，也不能决定余额与可用容量。JSON Schema、价格范围、时间区间、七天全覆盖及证据定位均通过确定性程序检查。
+The data path has four layers: raw downloads and hashes; model candidates and verbatim evidence; validated vehicle and tariff versions; and local player transactions. Gemini cannot modify business balances or allocate capacity. The program checks the JSON schema, field bounds, price units, time intervals, full ordinary-week coverage and evidence locations before publication.
 
-停车备注同时处理英、繁中、简中，拒绝无法准确表达的复杂收费。PASS 表示可发布；NO_SUPPORTED_RATE 表示明确没有支持规则；ERROR 表示提取失败，保留旧有效规则。来源明确 CLOSED 时，即使模型调用失败，也要执行车场清退。
+PASS means a candidate can be published. NO_SUPPORTED_RATE is a confirmed unsupported tariff. ERROR denotes an extraction or validation failure and preserves the previously published rules. An explicit government CLOSED status triggers cleanup even if extraction fails. Ambiguous or complex rates are rejected rather than guessed.
 
-车型高度使用厂家或代理的具体版本，不能用座高、离地距离、内部高度或系列平均数代替整车高度。H 类型使用 30 吨原厂车架，明确未加装货箱；T 为未接挂车的拖头；C 使用明确的欧洲厂家版本，不虚称香港该月登记。规格更新发布新车型记录，旧玩家车辆继续引用旧版本。
+Vehicle height belongs to an identifiable variant. Seat height, ground clearance and interior height cannot substitute for overall height. The H seed is a 30-tonne chassis without an added cargo body; T is a tractor without a trailer; C is an identified European manufacturer variant, not a claim of Hong Kong registration. New specifications create new versions; owned vehicles keep their old version.
 
-相同模型与 schema 版本下，完整输入哈希一致时复用已验证的候选；各车场仍保存独立原始数据、验证结果及被复用记录的 ID。验证失败的模型输出保留供审计，不能把 ERROR 缓存为确定无收费规则。
+Identical complete extraction inputs may reuse a validated candidate when the model and schema versions match. Each source still receives its own raw record and audit result. Rejected outputs are retained. A failed extraction is never cached as a confirmed unsupported rate.
 
-同步与预约使用独立 worker：基础资料每 3600 秒、空位每 60 秒、预约每 5 秒。各类作业以 MySQL advisory lock 防止重复选主。慢速模型请求不阻塞预约线程。创建停车或预约前检查缓存接收时间，超过 60 秒则先尝试刷新，事务内仍按来源时间检查 300 秒陈旧阈值。
+Separate workers run basic-data updates every 3,600 seconds, vacancy updates every 60 seconds and reservation processing every five seconds. MySQL advisory locks coordinate duplicate workers. Network and model requests occur outside business transactions. Writes refresh a received cache older than 60 seconds, then check the operator's own timestamp against the 300-second freshness limit inside the transaction.
 
-安全边界包括 CSRF、HttpOnly 会话 cookie、会话哈希存储、24 小时过期、资源归属检查及密钥外部文件读取。昵称免密码登录严格定位于受控课堂演示，不声称是生产身份认证方案。
+The application uses CSRF protection, HttpOnly session cookies, hashed session tokens, 24-hour expiry, ownership checks and an external Gemini key file. Nickname-only authentication is intended for a controlled classroom demo, not production identity verification.
 
-## 5. 数据库设计
+## 5. Database design
 
-业务主干为 Player -> PlayerVehicle -> ParkingSession -> ParkingCharge -> ChargeLine。车型规格 VehicleModel 独立于玩家车辆；停车场 ParkingLot 按车辆类别与服务类型拆为 ParkingAvailability；RateVersion 和 RateRule 表达收费版本及分时规则。Reservation 表达计划，ParkingSession 表达实际占用。ParkingClaim 保存经营权历史，CoinTransaction 保存所有金币事件。
+The main path is Player → PlayerVehicle → ParkingSession → ParkingCharge → ChargeLine. VehicleModel represents a specification version, distinct from a purchased vehicle. ParkingAvailability separates each park by vehicle class and service category. RateVersion and RateRule preserve tariffs. Reservation records an intended interval, while ParkingSession records actual simulated occupancy. ParkingClaim preserves operator history; CoinTransaction records every coin event.
 
-原始 RawImport 与 ExtractionResult 保留被拒候选，不要求候选先成为正式 ParkingLot。VacancySnapshot 与当前可用量分开，政府数据不会因本地停车而被直接改写。ResourceLock 与 IdempotencyRecord 分别负责协调并发与保存重试结果。完整 21 张业务表的数据字典与生成 DDL 随代码交付。
+RawImport and ExtractionResult retain source data and rejected candidates even before publication. VacancySnapshot preserves external history separately from local occupancy. ResourceLock coordinates concurrent mutations, and IdempotencyRecord stores replayable results. The project includes 21 business tables, a generated field dictionary, migrations and SQL DDL.
 
-设计以分离实体、减少重复属性和保存版本依赖为目标。车型高度只属于具体规格版本，不在玩家车辆重复保存；收费时段属于 RateVersion，不直接写入停车场。余额是有意保留的派生汇总，每次变化必须与账本流水同事务更新。JSON 仅保存原始来源、证据及星期集合等结构，不代替业务实体关联。
+The design separates entity facts and version dependencies. Vehicle height belongs to a model version; tariff intervals belong to a rate version. Balance is a deliberate denormalised total and changes in the same transaction as its ledger entry. JSON stores source payloads, evidence and weekday sets without replacing the relational business model.
 
-数据库约束包括：活动昵称唯一；同一车场未释放经营权唯一；同一车辆 ACTIVE Session 唯一；每个 Session 最多一个 Charge；每个 Charge 的小时序号唯一；同一玩家、事件类型、业务引用的流水唯一；幂等范围与键唯一。MySQL 对条件唯一的支持通过生成可空列实现，历史结束记录对应 NULL，可继续保留多行。
+Database constraints enforce unique active nicknames, one unreleased claim per park, one active session per vehicle, one charge per session, unique hourly charge lines, unique ledger event references and unique idempotency scope/key pairs. Nullable generated columns implement active-only uniqueness while retaining historical rows. Nicknames use NFKC, trimming and casefold before storage; explicit binary collation preserves distinctions that normalisation does not remove. Opaque idempotency keys distinguish case and trailing spaces.
 
-业务先发现受影响玩家、车场、车辆集合，再依固定顺序获取 ResourceLock 行锁。事务内重新发现参与者，集合扩大则回滚重试。所有权、余额、库存、车型和数据新鲜度都在锁内复核。网络请求在锁外，防止长时间持锁。
+A mutation discovers affected players, parks and vehicles, acquires resource locks in a fixed order, then discovers the set again. A larger set causes rollback and retry. Balances, ownership, compatibility and capacity are rechecked under the locks. Network operations never hold these business locks.
 
-一次结算同时写入收费头、小时明细、付款流水、经营者收入、余额、Session 状态及关联预约状态。任一步失败全部回滚。停车开始时冻结 owner_at_start 和 rate_version；之后经营权变化、玩家退出或费率更新不能改变旧单归属。
+Settlement atomically writes the charge, hourly lines, payer debit, operator credit, both balances, session end state and linked reservation state. Any failure rolls back the entire operation. The rate version and income recipient are frozen at parking start, so later rule changes or operator exit cannot redirect an existing charge.
 
-当前有效空位 = max(0, 政府 A 类准确空位 - 活动本地停车 - 已到时预约 hold)。B=1 只表示“有位”，不能当作一个准确名额。未来预约不提前扣当前地图空位；无限时直接停车额外保守保留未来预约最大并发量，避免系统内部重复分配。
+Effective current capacity is max(0, exact external A-count − active local sessions − due reservation holds). B=1 means spaces are reported available but does not mean exactly one space. Future reservations do not reduce the current map count. Open-ended parking conservatively protects the peak capacity already promised to accepted future reservations.
 
-预约使用半开区间 [start,end)。不能把所有与目标区间相交的预约条数直接作为并发数，必须通过开始/结束事件扫描计算最大重叠数。同一时刻先处理结束事件。调度器先结束到期 Session，再按开始时间和 ID 启动到时预约；转换 hold 与创建 Session 同事务，避免双扣。
+Reservations use half-open intervals [start,end). Capacity is based on the maximum simultaneous overlap, not the total number of reservations touching a range. End events are processed before start events at the same timestamp. The scheduler ends due sessions before starting bookings, and converts a hold into a session atomically.
 
-计费以香港本地时间选费率：不超过 600 秒免费；超过后按完整时长向上取整小时，不扣除前 10 分钟。70 分钟为两个计费小时，每个小时块在其起点选费率。金币使用整数最小单位，换算使用 Decimal；已有停车结算允许余额负数，新停车要求余额为正。
+Rates are selected in Hong Kong time. Stays of at most 600 seconds are free. Longer stays are billed for the entire duration, rounded up to hours: 70 minutes means two charged hours. Each hour block uses the rate at its own start. Coins use integer minor units and Decimal conversion. Settlement may make a balance negative; new parking requires a positive balance.
 
-![核心业务关系图（来源与审计表见完整数据字典）](core-er.png)
+![Core business relations; source and audit tables are detailed in the full data dictionary](core-er.png)
 
-## 6. 评估与结果
+## 6. Evaluation and results
 
-测试在真实 MySQL 8.4.11、READ COMMITTED 上执行，不用 SQLite 代替并发证明。当前自动测试 72 项通过，JUnit 原始结果保存在 docs/evidence/tests.xml。测试数据和可控时钟只存在独立 test_hk_parking 数据库，不能把这些结果表述为政府真实车位实验。
+The current suite passes 72 tests on real MySQL 8.4.11 at READ COMMITTED, with JUnit output in docs/evidence/tests.xml. Test fixtures and controlled clocks stay in the separate test_hk_parking database. They are not presented as real government availability experiments. The full requirement-to-evidence mapping is docs/ACCEPTANCE.md.
 
-规则测试覆盖 599、600、601、3600、3601、4200 秒计费边界、跨午夜费率切换、半开区间最大并发、七天费率覆盖与小数舍入。多连接竞争测试验证最后一个车位只产生一个 Session、同一车场经营权只成功一次。
+Rule tests cover 599, 600, 601, 3,600, 3,601 and 4,200 seconds; Hong Kong midnight and weekday changes; full-week coverage; and rounding. A seeded set of 250 interval cases is checked against an independent time-point reference. Concurrent connections test the last space, competing claims, one vehicle at two parks and purchases sharing one balance.
 
-事务与失败测试覆盖重复结算、相同幂等键不同内容、负余额结算、经营者退出后旧收入归属、注册创建会话失败的完整回滚，以及收入写入异常时双方钱包和收费单全部回滚。接口测试验证 CSRF、HttpOnly cookie、他人车辆操作拒绝及公开车场响应不泄露余额。补充测试验证并发购买与经营权上限、刷新请求合并、乱序来源、死锁回滚重试，以及退出后原请求仍可重放但不能恢复会话。昵称先做 NFKC、去首尾空白和 casefold，再使用显式二进制排序规则保存；幂等键精确区分大小写和尾部空格。非法地图筛选返回 400，避免参数错误变成服务器异常。
+Fault tests cover registration rollback, insufficient initial capacity, frozen income ownership, negative settlement, unique free charges and rollback when income creation fails. User settlement, scheduler settlement and cleanup can race without duplicate payment. An injected database deadlock validates rollback before retry. Refresh tests verify request coalescing, cooldown, cache age and rejection of out-of-order source timestamps.
 
-数据和调度测试验证：Gemini ERROR 保留旧规则；明确规则失效后普通空位刷新不能误恢复；政府 CLOSED 即使模型失败仍清退；相邻预约先释放再启动；已经创建的预约在重试时即使时间窗口已过也返回原结果；车辆规格更新不改变已购车辆高度。
+API checks cover CSRF, HttpOnly cookies, vehicle ownership and private data boundaries. Invalid map filters return 400. Replaying an end-game request after its cookie has been cleared returns only the original exit receipt, without restoring authentication. Model updates leave owned-vehicle specifications unchanged; extraction ERROR retains existing rules; two complete missing-source runs trigger removal.
 
-索引实验在会话局部临时表创建 50,000 条合成流水，随机种子 5003，1,000 个玩家。测量 WHERE player_id=42 ORDER BY created_at DESC LIMIT 50，热缓存预热一次后重复 30 次。无联合索引中位耗时 3.715 ms；添加玩家与时间联合索引后为 0.257 ms。前后返回 ID 完全相同，原始样本及 EXPLAIN JSON 随报告保存。该结果只支持此查询和分布，不代表生产吞吐量。
+The query experiment creates 50,000 synthetic ledger rows in a connection-local temporary table, with seed 5003 and 1,000 players. It queries player 42, orders by descending time and returns 50 rows. Each phase has one warm-up and 30 measured repetitions. A player/time index reduced the observed median from 3.715 ms to 0.257 ms; both phases returned the same IDs. Raw samples and EXPLAIN JSON are retained. This supports that query and distribution, not production throughput.
 
-地图列表从逐车场重复查询改为批量预取。5 个真实车场、费用、预约、活动计数及经营者仅使用 7 条 SQL。自动测试约束查询数量，防止以后恢复到每个车场重复查询。筛选条件在同一车型分类同时校验，防止用一种车型的价格和另一种车型的限高拼出错误结果。
+A batched map query used seven SQL statements for the original five-park dataset, with a query-count regression check. Filters match vehicle height and price within the same category. The historical loopback HTTP measurement made 30 sequential requests after warm-up, with 11.77 ms median and 19.01 ms P95, all 200 responses. It includes nginx, Gunicorn, Django and MySQL. It is not a fresh latency measurement for the later 47-park import.
 
-容器端到端地图 API 在回环 HTTP、预热一次、顺序请求 30 次条件下，中位延迟 11.77 ms，P95 为 19.01 ms，全部返回 200。此数字包括 nginx、Gunicorn、Django 和数据库，与上文 SQL 查询耗时分开记录，不代表并发吞吐量。
+A real-clock two-player session lasted 706 seconds and charged 20 coins. The payer moved from 8,800 to 8,780 and the recorded operator from 9,000 to 9,020. One charge, debit and credit agree in real-settlement.json. The English screenshot below displays the retained record after the interface update; it is not a new paid experiment.
 
-双玩家浏览器真实计时验证中，一次停车持续 706 秒，收费 20 金币，付款人余额从 8,800 变为 8,780，经营者从 9,000 变为 9,020。唯一收费单、付款和收入记录一致，原始证据为 docs/evidence/real-settlement.json。
+![English view of the retained real-clock settlement](../evidence/english-parking.png)
 
-![真实付费结算浏览器证据](../evidence/paid-settlement.png)
+For the live capacity test, the government source reported 26 A-class spaces at Aberdeen Car Park. Twenty-five normal simulated parking requests left one effective space. Two simultaneous public HTTP requests then returned 201 and 409. All sessions were subsequently settled and temporary players exited through the API. Government snapshots and product time were not modified. See live-capacity-race.json.
 
-真实来源并发验收中，香港仔停车场 A 类空位为 26。通过公开 HTTP API 注册临时模拟玩家、正常购车并创建 25 次停车，将有效空位降为 1；两条同时发送的开始停车请求分别返回 201 和 409，随后活动停车为 26、有效空位为 0。全程未修改政府快照或产品时钟。验收后通过 API 结算全部停车并结束临时玩家，清理无错误；证据见 docs/evidence/live-capacity-race.json。
+A real reservation started automatically at 15:35:02 Hong Kong time and ended at 15:40:00, generating one zero-value charge. The approximately 2.8-second start delay is consistent with five-second polling. See real-reservation.json.
 
-真实预约于香港时间 15:35:02 自动开始，按计划于 15:40:00 结束，生成唯一零元收费单。调度启动比计划晚约 2.8 秒，符合 5 秒轮询行为；证据见 docs/evidence/real-reservation.json。
+## 7. Challenges, limitations and lessons
 
-## 7. 挑战、局限与经验
+Receiving data now does not make the operator's data fresh. The system stores both timestamps and blocks new actions on stale availability. It also distinguishes an unavailable exact count from a genuine zero.
 
-第一，政府空位的“接收时间”与“来源更新时间”不同。即使刚收到响应，来源本身仍可能已过期。系统分别保存两者，不能用刷新时间给旧空位续期。当前演示车场中已有多个因此不可操作，页面明确提示。
+Syntactically valid model output may still be semantically wrong. Deterministic checks reduce obvious errors but cannot guarantee correct interpretation. Raw hashes, quotations and versions support audit. The interface identifies AI extraction, unconfirmed tariffs and the simulation boundary.
 
-第二，模型可以返回结构合法但语义错误的内容。程序校验降低风险，却不能证明模型理解完全正确；项目保留逐字证据、原始哈希与版本供审计。界面声明 AI 提取且未经营运商确认，未解析规则不强行编造。
+A vehicle name does not establish its class. An initial 16-tonne FVR34 candidate had an MGV classification ambiguity and was retired from new purchases. The replacement is an identified HGV 30-tonne chassis. Body configurations, trailers and overall height require separate evidence.
 
-第三，车型名称不能替代法规分类。首次候选 FVR34 16 吨在政府数据属于 MGV，已停止新购并改为 HGV 30 吨具体版本。货车车身、拖头与挂车的高度不可混用。本项目明确所模拟的具体配置。
+Concurrent cleanup and settlement can change the participant set. Locking only the current payer would not protect previous operators and reservation vehicles. Ordered locks, rediscovery, unique constraints and rollback tests address that problem without claiming exhaustive coverage of every possible interleaving.
 
-第四，数据库资源发现会随并发变化。只锁当前付款人不足以保护车场清退、旧经营者收入和预约车辆。实现通过固定锁序加事务内重新发现解决参与集合变化，并以多连接竞争和故障注入提供验证。
+A new verify_hk_parking database was migrated from empty and populated through actual manufacturer, Gemini and government requests. Two players registered, bought vehicles, parked and settled through a CSRF-enforcing Django client. This proves same-machine empty-database reproduction. It does not replace another member's verification on a separate machine. The temporary verification database was removed afterwards.
 
-全新 verify_hk_parking 数据库重新执行迁移，得到 21 张业务表和 2 张 Django 系统表；实际重新调用厂家资料、Gemini 和政府来源，完成两个玩家注册、购车、停车和免费结算。该验证通过带 CSRF 检查的 Django Client 执行，证明本机空库可复现，不冒充另一台机器或另一位成员的复核。
+Member details, individual contributions, independent reproduction, published delivery links and the course receipt remain pending. No production load, production authentication or multi-region deployment claims are made.
 
-未完成的课程交付包括真实成员贡献、最终组号、独立成员复现、最终视频与线上访问链接。系统尚未进行生产负载、安全认证或多地区部署测试。本文不把未验证事项列为已完成。
+## 8. References
 
-## 8. 参考资料
+[1] DSC5003 Hong Kong Smart Parking Product Requirements, v1.7, 1 October 2026; supplied project document.
 
-[1] DSC5003 香港停车数据模拟系统产品需求文档 v1.7，2026-10-01，用户提供。
+[2] DSC5003 Group Project Requirements and Execution Guide; supplied course guide. The 30% code / 20% video / 50% report split is within the project assessment, not the overall course grade.
 
-[2] DSC5003 小组项目要求与执行指南，用户提供。代码/视频/报告 30%/20%/50% 是项目内部评分比例，不是课程总成绩比例。
+[3] Transport Department parking data: https://data.gov.hk/en-data/dataset/hk-td-tis_5-real-time-parking-vacancy-data . Field specification and terms are linked in docs/SOURCES.md.
 
-[3] 香港运输署实时停车位数据： https://data.gov.hk/en-data/dataset/hk-td-tis_5-real-time-parking-vacancy-data 。
+[4] Transport Department first-registered vehicle data, March 2026. Source URLs and collection records are in data/vehicles/government-candidates.json.
 
-[4] 香港运输署 2026 年 3 月首次登记车辆资料，URL 与采集摘要保存在 data/vehicles/government-candidates.json。
+[5] Lands Department CSDI Topographic Map API: https://tools.csdi.gov.hk/csdi-webpage/apidoc/TopographicMapAPI . Required map attribution is displayed in the application.
 
-[5] 地政总署 CSDI Topographic Map API： https://tools.csdi.gov.hk/csdi-webpage/apidoc/TopographicMapAPI 。
+[6] Toyota Hong Kong, Honda Hong Kong, Isuzu Hong Kong and Mercedes-Benz Bus specifications. Exact variants, heights, URLs and evidence are recorded in docs/SOURCES.md and data/vehicles/*-evidence.json.
 
-[6] Toyota Hong Kong、Honda Hong Kong、Isuzu Hong Kong、Mercedes-Benz Bus 厂家具体规格页，逐项链接、高度和证据见 docs/SOURCES.md 与 data/vehicles/*-evidence.json。
+[7] Django, MySQL, React, Vite, TanStack Query and OpenLayers documentation. Installed versions are fixed in uv.lock and package-lock.json. OpenLayers uses BSD-2-Clause; third-party notices are retained.
 
-[7] Django、MySQL、React、Vite、TanStack Query、OpenLayers 官方文档；依赖版本见 uv.lock 和 package-lock.json。OpenLayers 为 BSD-2-Clause，地图显示地政总署标志和来源署名。
+## 9. Delivery and reproduction
 
-## 9. 交付链接与复现
+README.md explains dependencies, configuration, data import, startup, tests and experiments. API contracts, database design, the field dictionary and DDL are in docs/. docs/REPRODUCIBILITY.md distinguishes historical measurements from later source updates. The package's VERSION.txt identifies the delivered Git commit.
 
-本地源代码入口为 hk-smart-parking/README.md；接口契约为 docs/API.md；数据库文档、数据字典及 DDL 位于 docs/DATABASE.md、docs/DATA_DICTIONARY.md、docs/schema.sql。启动 MySQL、迁移、导入数据、运行后端/前端/调度器的命令均已提供。
-
-交付包 VERSION.txt 指明本地固定提交版本。最终在线仓库、8-10 分钟视频可访问链接和课程提交回执尚未填写，不能将本草稿直接作为已完成提交。获得真实组号后，将最终文件命名为规定的 XXXX-report.pdf，并由另一位组员核查仓库、视频权限及本地复现。
+The local application runs at http://127.0.0.1:8080. The English technical video is approximately nine minutes with explicitly labelled synthetic narration. Online repository and video links, the actual group number and the course receipt are still pending. Rename the final approved report to XXXX-report.pdf using the instructor's group-number rule, and have another member verify access permissions and reproduction before submission.

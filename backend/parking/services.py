@@ -36,19 +36,19 @@ def get(model, pk):
     try:
         return model.objects.get(pk=pk)
     except (model.DoesNotExist, ValueError, TypeError):
-        raise DomainError("记录不存在", 404, "NOT_FOUND") from None
+        raise DomainError("Record not found.", 404, "NOT_FOUND") from None
 
 
 def player_valid(pk):
     player = Player.objects.select_for_update().get(pk=pk)
-    require(player.status == "ACTIVE", "账号已结束游戏", 401)
+    require(player.status == "ACTIVE", "This player has ended their game.", 401)
     return player
 
 
 def player_json(player):
     return {
         "id": player.pk,
-        "nickname": player.nickname if player.status == "ACTIVE" else "已退出玩家",
+        "nickname": player.nickname if player.status == "ACTIVE" else "Former player",
         "balance_minor": player.coin_balance,
         "balance": money_text(player.coin_balance),
     }
@@ -88,7 +88,7 @@ def issue_session(player_id):
 
 def authenticate(token):
     if not token:
-        raise DomainError("请先登录", 401, "UNAUTHENTICATED")
+        raise DomainError("Please sign in first.", 401, "UNAUTHENTICATED")
     session = (
         AuthSession.objects.select_related("player")
         .filter(
@@ -99,13 +99,13 @@ def authenticate(token):
         )
         .first()
     )
-    require(session, "会话已失效，请用昵称重新登录", 401, "UNAUTHENTICATED")
+    require(session, "Your session has expired. Sign in again with your nickname.", 401, "UNAUTHENTICATED")
     return session.player
 
 
 def register(nickname, client_id, key):
     nickname = unicodedata.normalize("NFKC", str(nickname)).strip()
-    require(1 <= len(nickname) <= 40, "昵称需要 1–40 个字符")
+    require(1 <= len(nickname) <= 40, "Your nickname must contain 1–40 characters.")
     normalized = nickname.casefold()
     park_id = (
         ParkingLot.objects.filter(operational_status="ACTIVE", availability__is_playable=True)
@@ -119,20 +119,25 @@ def register(nickname, client_id, key):
     def create():
         require(
             not Player.objects.filter(active_nickname_key=normalized).exists(),
-            "昵称已被使用，请选择登录",
+            "This nickname is already in use. Choose Sign in.",
             409,
             "NICKNAME_TAKEN",
         )
-        require(park_id is not None, "当前没有可分配的停车场，请稍后重试", 409, "NO_INITIAL_PARK")
+        require(
+            park_id is not None,
+            "No car park is available for a new player. Please try again later.",
+            409,
+            "NO_INITIAL_PARK",
+        )
         park = get(ParkingLot, park_id)
         require(
             park.operational_status == "ACTIVE" and park.availability.filter(is_playable=True).exists(),
-            "停车场已不可用",
+            "This car park is no longer available.",
             409,
         )
         require(
             not ParkingClaim.objects.filter(park=park, released_at__isnull=True).exists(),
-            "停车场已被分配，请重试",
+            "This car park has just been assigned. Please try again.",
             409,
         )
         player = Player.objects.create(nickname=nickname, active_nickname_key=normalized)
@@ -193,7 +198,7 @@ def login(nickname, client_id, key):
 def nickname_player(nickname):
     normalized = unicodedata.normalize("NFKC", str(nickname)).strip().casefold()
     player = Player.objects.filter(active_nickname_key=normalized, status="ACTIVE").first()
-    require(player, "昵称不存在，请先注册", 404)
+    require(player, "Nickname not found. Create a player first.", 404)
     return player
 
 
@@ -201,8 +206,8 @@ def purchase(player_id, model_id, key):
     def action():
         player = player_valid(player_id)
         model = get(VehicleModel, model_id)
-        require(model.is_active, "车型已停止销售")
-        require(player.coin_balance >= model.purchase_price, "金币不足", code="INSUFFICIENT_BALANCE")
+        require(model.is_active, "This vehicle model is no longer available to buy.")
+        require(player.coin_balance >= model.purchase_price, "Not enough coins.", code="INSUFFICIENT_BALANCE")
         vehicle = PlayerVehicle.objects.create(
             player=player, model=model, purchased_price=model.purchase_price
         )
@@ -223,12 +228,12 @@ def recycle(player_id, vehicle_id, key):
     def action():
         player = player_valid(player_id)
         vehicle = get(PlayerVehicle, vehicle_id)
-        require(vehicle.player_id == player_id, "无权操作他人的车辆", 403)
-        require(vehicle.status == "ACTIVE", "车辆已回收", 409)
+        require(vehicle.player_id == player_id, "You cannot operate another player’s vehicle.", 403)
+        require(vehicle.status == "ACTIVE", "This vehicle has already been recycled.", 409)
         require(
             not vehicle.parking_sessions.filter(status="ACTIVE").exists()
             and not vehicle.reservations.filter(status__in=["SCHEDULED", "ACTIVE"]).exists(),
-            "车辆有关联停车或预约，不能回收",
+            "End this vehicle’s parking and cancel its reservations before recycling it.",
             409,
         )
         vehicle.status, vehicle.recycled_at = "RECYCLED", timezone.now()
@@ -251,21 +256,21 @@ def claim(player_id, park_id, key):
         park = ParkingLot.objects.select_for_update().get(pk=park_id)
         require(
             park.operational_status == "ACTIVE" and park.availability.filter(is_playable=True).exists(),
-            "停车场不可用",
+            "This car park is unavailable.",
             404,
         )
         require(
             not ParkingClaim.objects.filter(park=park, released_at__isnull=True).exists(),
-            "停车场已有经营者",
+            "This car park already has an operator.",
             409,
         )
         require(
             player.claims.filter(released_at__isnull=True).count() < settings.MAX_ACTIVE_CLAIMS,
-            "最多同时经营 5 个停车场",
+            "You can operate up to 5 car parks.",
             409,
         )
         amount = money_minor(settings.ADDITIONAL_CLAIM_COST)
-        require(player.coin_balance >= amount, "金币不足")
+        require(player.coin_balance >= amount, "Not enough coins.")
         record = ParkingClaim.objects.create(player=player, park=park, claim_type="PAID", cost=amount)
         ledger(player, "PARKING_CLAIM", -amount, f"claim:{record.pk}")
         return {"claim_id": record.pk, "player": player_json(player)}
@@ -313,22 +318,30 @@ def occupancy(availability, now=None, exclude_reservation=None):
 
 
 def compatible(player, vehicle, availability, now, reservation=False):
-    require(player.status == "ACTIVE" and vehicle.status == "ACTIVE", "玩家或车辆已失效", code="INCOMPATIBLE")
-    require(vehicle.player_id == player.pk, "无权操作他人的车辆", 403)
-    require(player.coin_balance > 0, "余额必须大于零", code="BALANCE")
+    require(
+        player.status == "ACTIVE" and vehicle.status == "ACTIVE",
+        "This player or vehicle is no longer active.",
+        code="INCOMPATIBLE",
+    )
+    require(vehicle.player_id == player.pk, "You cannot operate another player’s vehicle.", 403)
+    require(player.coin_balance > 0, "Your balance must be positive.", code="BALANCE")
     park = availability.park
     require(
         park.operational_status == "ACTIVE" and park.opening_status != "CLOSED" and availability.is_playable,
-        "车场或车型已不可用",
+        "This car park or vehicle type is unavailable.",
         code="INCOMPATIBLE",
     )
     require(
         not ParkingClaim.objects.filter(park=park, player=player, released_at__isnull=True).exists(),
-        "不能停到自己经营的停车场",
+        "You cannot park at a car park you operate.",
         403,
         "INCOMPATIBLE",
     )
-    require(availability.type_id == vehicle.model.type_id, "车辆类别不兼容", code="INCOMPATIBLE")
+    require(
+        availability.type_id == vehicle.model.type_id,
+        "This vehicle type is not supported.",
+        code="INCOMPATIBLE",
+    )
     require(
         availability.height_basis != "UNKNOWN"
         and (
@@ -338,22 +351,25 @@ def compatible(player, vehicle, availability, now, reservation=False):
                 and vehicle.model.height_mm <= availability.effective_height_mm
             )
         ),
-        "车辆超高或高度规则不明确",
+        "The vehicle exceeds the height limit, or the limit is unknown.",
         code="INCOMPATIBLE",
     )
     if park.opening_status != "OPEN":
         require(
             open_during(availability.opening_rules, now, now + timedelta(seconds=1)),
-            "当前营业时间不明确或未营业",
+            "The car park is closed or its opening hours are unknown.",
             code="INCOMPATIBLE",
         )
     state = occupancy(availability, now)
-    require(state["fresh"] and state["exact"], "空位数据缺失或已过期", code="DATA_STALE")
+    require(state["fresh"] and state["exact"], "Availability data is missing or stale.", code="DATA_STALE")
     require(
-        not vehicle.parking_sessions.filter(status="ACTIVE").exists(), "车辆已有活动停车", 409, "INCOMPATIBLE"
+        not vehicle.parking_sessions.filter(status="ACTIVE").exists(),
+        "This vehicle is already parked.",
+        409,
+        "INCOMPATIBLE",
     )
     rate = availability.rates.filter(enabled=True).order_by("-version").first()
-    require(rate, "没有可用小时费率", code="INCOMPATIBLE")
+    require(rate, "No valid hourly rate is available.", code="INCOMPATIBLE")
     return rate, state
 
 
@@ -369,14 +385,24 @@ def _start(player, vehicle, availability, now, reservation=None):
             )
             .count()
         )
-        require(state["external"] - state["active"] - older_holds > 0, "当前名额不足", 409, "NO_CAPACITY")
+        require(
+            state["external"] - state["active"] - older_holds > 0,
+            "No capacity is available now.",
+            409,
+            "NO_CAPACITY",
+        )
     else:
         require(
             not vehicle.reservations.filter(status="SCHEDULED").exists(),
-            "该车辆已有预约，不能开始无限时停车",
+            "This vehicle has a reservation and cannot start open-ended parking.",
             409,
         )
-        require(state["direct_capacity"] > 0, "当前容量需保留给已接受预约，或已满位", 409, "NO_CAPACITY")
+        require(
+            state["direct_capacity"] > 0,
+            "Capacity is full or held for accepted reservations.",
+            409,
+            "NO_CAPACITY",
+        )
     owner = ParkingClaim.objects.filter(park=availability.park, released_at__isnull=True).first()
     session = ParkingSession.objects.create(
         vehicle=vehicle,
@@ -439,7 +465,7 @@ def _settle(session, at, reason):
     existing = ParkingCharge.objects.filter(session=session).first()
     if existing:
         return existing
-    require(session.status == "ACTIVE", "停车状态不允许结算", 409)
+    require(session.status == "ACTIVE", "This parking session cannot be settled in its current state.", 409)
     rules = list(
         session.rate_version.rules.values("id", "weekdays", "start_minute", "end_minute", "hourly_hkd")
     )
@@ -489,7 +515,7 @@ def end_parking(player_id, session_id, key, now=None):
     def action():
         player_valid(player_id)
         session = ParkingSession.objects.select_for_update().get(pk=session_id)
-        require(session.vehicle.player_id == player_id, "无权结束他人的停车", 403)
+        require(session.vehicle.player_id == player_id, "You cannot end another player’s parking.", 403)
         charge = _settle(session, now, "PLAYER")
         return {"charge": charge_json(charge), "player": player_json(get(Player, player_id))}
 
@@ -508,33 +534,45 @@ def end_parking(player_id, session_id, key, now=None):
 
 def reserve(player_id, vehicle_id, availability_id, start, end, key, now=None):
     now = now or timezone.now()
-    require(start.tzinfo is not None and end.tzinfo is not None, "时间戳必须包含时区")
+    require(start.tzinfo is not None and end.tzinfo is not None, "Timestamps must include a time zone.")
     park_id = get(ParkingAvailability, availability_id).park_id
 
     def action():
         require(
-            now + timedelta(minutes=1) <= start <= now + timedelta(hours=24), "预约开始须晚 1 分钟至 24 小时"
+            now + timedelta(minutes=1) <= start <= now + timedelta(hours=24),
+            "Reservations must start 1 minute to 24 hours from now.",
         )
-        require(timedelta(minutes=5) <= end - start <= timedelta(hours=24), "预约时长须为 5 分钟至 24 小时")
+        require(
+            timedelta(minutes=5) <= end - start <= timedelta(hours=24),
+            "Reservation duration must be 5 minutes to 24 hours.",
+        )
         player = player_valid(player_id)
         vehicle = get(PlayerVehicle, vehicle_id)
         availability = ParkingAvailability.objects.select_for_update().get(pk=availability_id)
         rate, state = compatible(player, vehicle, availability, now, reservation=True)
-        require(state["effective"] > 0, "当前没有准确可用名额", 409, "NO_CAPACITY")
+        require(
+            state["effective"] > 0,
+            "No space with an exact available count is available now.",
+            409,
+            "NO_CAPACITY",
+        )
         if availability.opening_rules or availability.park.opening_status != "OPEN":
-            require(open_during(availability.opening_rules, start, end), "预约跨越未营业或未解析时段")
+            require(
+                open_during(availability.opening_rules, start, end),
+                "The reservation crosses a closed period or unknown opening hours.",
+            )
         require(
             not vehicle.reservations.filter(
                 status__in=["SCHEDULED", "ACTIVE"], start_at__lt=end, end_at__gt=start
             ).exists(),
-            "车辆预约时段重叠",
+            "This vehicle already has an overlapping reservation.",
             409,
         )
         pending = availability.reservations.filter(status="SCHEDULED", start_at__lt=end, end_at__gt=start)
         # All active sessions count conservatively until they actually finish.
         bound = state["external"] - state["active"]
         peak = max_overlap(pending.values_list("start_at", "end_at"), start, end)
-        require(peak + 1 <= bound, "预约时段容量已满", 409, "NO_CAPACITY")
+        require(peak + 1 <= bound, "This time slot has no remaining capacity.", 409, "NO_CAPACITY")
         record = Reservation.objects.create(
             vehicle=vehicle, availability=availability, rate_version=rate, start_at=start, end_at=end
         )
@@ -563,8 +601,14 @@ def cancel_reservation(player_id, reservation_id, key, now=None):
     def action():
         player_valid(player_id)
         reservation = Reservation.objects.select_for_update().get(pk=reservation_id)
-        require(reservation.vehicle.player_id == player_id, "无权取消他人的预约", 403)
-        require(reservation.status == "SCHEDULED" and now < reservation.start_at, "只能在预约开始前取消", 409)
+        require(
+            reservation.vehicle.player_id == player_id, "You cannot cancel another player’s reservation.", 403
+        )
+        require(
+            reservation.status == "SCHEDULED" and now < reservation.start_at,
+            "Reservations can only be cancelled before they start.",
+            409,
+        )
         reservation.status = "CANCELLED"
         reservation.save(update_fields=["status"])
         return {"reservation_id": reservation.pk, "status": reservation.status}
@@ -590,7 +634,10 @@ def process_reservation(reservation_id, now=None):
             _settle(record.parking_session, record.end_at, "SCHEDULED")
         elif record.status == "SCHEDULED" and record.start_at <= now:
             if record.end_at <= now:
-                record.status, record.failure_reason = "FAILED_MISSED", "调度未能在预约时段内开始"
+                record.status, record.failure_reason = (
+                    "FAILED_MISSED",
+                    "The reservation could not start within its scheduled window.",
+                )
                 record.save(update_fields=["status", "failure_reason"])
             else:
                 try:
@@ -670,11 +717,11 @@ def end_game(player_id, key, now=None, client_id=None):
         player = player_valid(player_id)
         require(
             not ParkingSession.objects.filter(vehicle__player=player, status="ACTIVE").exists(),
-            "请先结束自己的全部停车",
+            "End all your active parking before ending the game.",
             409,
         )
         Reservation.objects.filter(vehicle__player=player, status="SCHEDULED").update(
-            status="CANCELLED_BY_PLAYER_EXIT", failure_reason="玩家主动结束游戏"
+            status="CANCELLED_BY_PLAYER_EXIT", failure_reason="The player ended their game."
         )
         ParkingClaim.objects.filter(player=player, released_at__isnull=True).update(
             released_at=now, release_reason="PLAYER_EXIT"

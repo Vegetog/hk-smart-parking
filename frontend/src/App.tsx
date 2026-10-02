@@ -25,25 +25,25 @@ import type {
 const ParkingMap = lazy(() => import("./ParkingMap"));
 const EMPTY_PARKS: Park[] = [];
 const TYPES: Record<string, string> = {
-  P: "私家車",
-  M: "電單車",
-  L: "輕型貨車",
-  H: "重型貨車",
-  C: "旅遊巴",
-  T: "貨櫃車",
-  B: "小巴",
+  P: "Private car",
+  M: "Motorcycle",
+  L: "Light goods vehicle",
+  H: "Heavy goods vehicle",
+  C: "Coach / bus",
+  T: "Container vehicle",
+  B: "Light bus",
 };
 const NAV = [
-  ["explore", "探索地圖", "◎"],
-  ["garage", "我的車庫", "▱"],
-  ["parking", "停車記錄", "P"],
-  ["reservations", "我的預約", "▦"],
-  ["claims", "經營車場", "⌂"],
-  ["wallet", "金币錢包", "◈"],
+  ["explore", "Explore map", "◎"],
+  ["garage", "My garage", "▱"],
+  ["parking", "Parking history", "P"],
+  ["reservations", "Reservations", "▦"],
+  ["claims", "My car parks", "⌂"],
+  ["wallet", "Coin wallet", "◈"],
 ];
 const fmt = (value: string | null) =>
   value
-    ? new Date(value).toLocaleString("zh-HK", {
+    ? new Date(value).toLocaleString("en-HK", {
         timeZone: "Asia/Hong_Kong",
         month: "2-digit",
         day: "2-digit",
@@ -52,21 +52,21 @@ const fmt = (value: string | null) =>
         second: "2-digit",
         hour12: false,
       })
-    : "未有資料";
+    : "Not available";
 const stateName = (value: string) =>
   (
     ({
-      ACTIVE: "進行中",
-      COMPLETED: "已完成",
-      SCHEDULED: "待開始",
-      CANCELLED: "已取消",
-      CANCELLED_BY_SYSTEM: "系統取消",
-      CANCELLED_BY_PLAYER_EXIT: "已結束遊戲",
-      FAILED_NO_CAPACITY: "開始時已滿位",
-      FAILED_DATA_STALE: "資料已過期",
-      FAILED_BALANCE: "餘額不足",
-      FAILED_INCOMPATIBLE: "條件已改變",
-      FAILED_MISSED: "已錯過時段",
+      ACTIVE: "Active",
+      COMPLETED: "Completed",
+      SCHEDULED: "Scheduled",
+      CANCELLED: "Cancelled",
+      CANCELLED_BY_SYSTEM: "Cancelled by system",
+      CANCELLED_BY_PLAYER_EXIT: "Player exited",
+      FAILED_NO_CAPACITY: "Full at start",
+      FAILED_DATA_STALE: "Stale data",
+      FAILED_BALANCE: "Insufficient balance",
+      FAILED_INCOMPATIBLE: "Conditions changed",
+      FAILED_MISSED: "Time window missed",
     }) as Record<string, string>
   )[value] || value;
 
@@ -88,9 +88,10 @@ function ErrorText({ error }: { error: Error | null }) {
 function Notice() {
   return (
     <p className="notice">
-      此為課堂模擬，並非官方停車或預約服務。金币與經營權只存在於本系統。費率及限高由
-      AI 自動提取，未經人工或營運商確認；統一 10
-      分鐘免費為模擬規則，節假日模擬费用可能與實際收费不同。
+      A classroom simulation, not an official parking or booking service. Coins and
+      operating rights exist only in this system. Rates and height limits are
+      extracted by AI and have not been confirmed by an operator. The 10-minute
+      free period is a simulation rule; holiday charges may differ in reality.
     </p>
   );
 }
@@ -118,7 +119,7 @@ export default function App() {
       data: Record<string, unknown>;
     }) => post(url, data),
     onSuccess: async () => {
-      setMessage("操作已完成，資料已更新");
+      setMessage("Done. Your records are up to date.");
       await qc.invalidateQueries();
     },
     onError: (e: Error) => setMessage(e.message),
@@ -126,7 +127,7 @@ export default function App() {
   const perform: Perform = async (url, data = {}) => {
     if (!player && !["/players", "/sessions"].includes(url)) {
       setAuthOpen(true);
-      throw new Error("請先登入");
+      throw new Error("Please sign in first.");
     }
     return mutation.mutateAsync({ url, data });
   };
@@ -154,12 +155,12 @@ export default function App() {
             P<span>↗</span>
           </span>
           <div>
-            <b>泊嶼</b>
+            <b>ParkLab</b>
             <small>HONG KONG PARKING LAB</small>
           </div>
         </a>
         <span className="course-pill">
-          DSC5003 <i /> 課堂模擬
+          DSC5003 <i /> CLASSROOM DEMO
         </span>
         <div className="account">
           {player ? (
@@ -167,11 +168,11 @@ export default function App() {
               <span className="wallet-mini">
                 ◈{" "}
                 <b>
-                  {Number(player.balance).toLocaleString("zh-HK", {
+                  {Number(player.balance).toLocaleString("en-HK", {
                     minimumFractionDigits: 2,
                   })}
                 </b>
-                <small>金币</small>
+                <small>coins</small>
               </span>
               <button
                 className="avatar"
@@ -184,14 +185,14 @@ export default function App() {
             </>
           ) : (
             <button className="primary" onClick={() => setAuthOpen(true)}>
-              開始探索 ↗
+              Get started ↗
             </button>
           )}
         </div>
       </header>
       <div className="shell">
         <aside className="sidebar">
-          <p className="eyebrow">你的城市實驗室</p>
+          <p className="eyebrow">YOUR CITY LAB</p>
           <nav>
             {NAV.map(([id, label, icon]) => (
               <button
@@ -207,30 +208,30 @@ export default function App() {
             ))}
           </nav>
           <div className="sidebar-bottom">
-            <span className="signal" /> 真實資料 · 模擬體驗
-            <p>政府空位與本地停車分開記錄。每一次操作，都留下可追溯的歷史。</p>
+            <span className="signal" /> REAL DATA · SIMULATED PARKING
+            <p>Explore real car parks with simulated vehicles and coins. Every action has a clear history.</p>
             <a
               href="https://data.gov.hk/en-data/dataset/hk-td-tis_5-real-time-parking-vacancy-data"
               target="_blank"
               rel="noreferrer"
             >
-              了解資料來源 ↗
+              About the data ↗
             </a>
           </div>
         </aside>
         <main>
           <div className="page-heading">
             <div>
-              <p className="eyebrow">HONG KONG / 停泊觀察</p>
+              <p className="eyebrow">HONG KONG / PARKING OBSERVATORY</p>
               <h1>{NAV.find((x) => x[0] === page)?.[1]}</h1>
               <p>
                 {page === "explore"
-                  ? "看看城市的空位，規劃下一次停泊。"
-                  : "你的每次選擇，都有清楚的記錄。"}
+                  ? "Find a space. Plan your next stop."
+                  : "Every journey, clearly recorded."}
               </p>
             </div>
             <div className="live-tag">
-              <span className="signal" /> 即時來源 · 本地模擬
+              <span className="signal" /> Live sources · Local simulation
             </div>
           </div>
           <ErrorText error={bootstrap.error} />
@@ -241,7 +242,7 @@ export default function App() {
               busy={mutation.isPending}
             />
           ) : !player ? (
-            <Empty text="使用暱稱登入，即可查看你的車輛、停車與金币記錄。" />
+            <Empty text="Sign in with a nickname to see your vehicles, parking and coin history." />
           ) : page === "garage" ? (
             <Garage perform={perform} busy={mutation.isPending} />
           ) : page === "parking" ? (
@@ -256,8 +257,7 @@ export default function App() {
           <footer>
             <Notice />
             <span>
-              資料來源：香港特區政府運輸署 / DATA.GOV.HK · 地圖：地政總署 / CSDI
-              Portal
+              Data: HKSAR Transport Department / DATA.GOV.HK · Maps: Lands Department / CSDI Portal
             </span>
           </footer>
         </main>
@@ -265,7 +265,7 @@ export default function App() {
       {message ? (
         <div className="toast" role="status">
           <span>{message}</span>
-          <button aria-label="關閉通知" onClick={() => setMessage("")}>
+          <button aria-label="Dismiss notification" onClick={() => setMessage("")}>
             ×
           </button>
         </div>
@@ -330,29 +330,29 @@ function AuthModal({
         aria-modal="true"
         aria-labelledby="auth-title"
       >
-        <button className="close" aria-label="先瀏覽地圖" onClick={close}>
+        <button className="close" aria-label="Browse the map first" onClick={close}>
           ×
         </button>
         <div className="modal-symbol">P↗</div>
-        <p className="eyebrow">一段新的城市旅程</p>
+        <p className="eyebrow">YOUR NEXT CITY ADVENTURE</p>
         <h2 id="auth-title">
-          {register ? "選一個暱稱，開始停泊。" : "歡迎回來。"}
+          {register ? "Pick a nickname. Start exploring." : "Welcome back."}
         </h2>
         <p>
-          只需暱稱，無需密碼。此登入方式只適用於受控課堂演示，請勿輸入真實個人資料。
+          Use a nickname, no password needed. This sign-in is for a controlled classroom demo. Please do not enter personal information.
         </p>
         <div className="segmented">
           <button
             className={register ? "active" : ""}
             onClick={() => setRegister(true)}
           >
-            建立玩家
+            Create player
           </button>
           <button
             className={!register ? "active" : ""}
             onClick={() => setRegister(false)}
           >
-            已有暱稱
+            Sign in
           </button>
         </div>
         <form
@@ -368,19 +368,19 @@ function AuthModal({
           }}
         >
           <label>
-            你的暱稱
+            Your nickname
             <input
               autoFocus
               maxLength={40}
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              placeholder="例如：海港漫遊者"
+              placeholder="e.g. HarbourExplorer"
               required
             />
           </label>
           {register ? (
             <p className="grant-note">
-              ◈ 初始 10,000 金币 + 1 個隨機模擬經營權
+              ◈ Start with 10,000 coins + 1 randomly assigned car park
             </p>
           ) : null}
           {error ? (
@@ -389,11 +389,11 @@ function AuthModal({
             </p>
           ) : null}
           <button className="primary full" disabled={busy || !nickname.trim()}>
-            {busy ? "正在處理…" : register ? "建立玩家 →" : "繼續旅程 →"}
+            {busy ? "Working…" : register ? "Create player →" : "Continue →"}
           </button>
         </form>
         <button className="text-button" onClick={close}>
-          先看看地圖
+          Browse the map
         </button>
       </section>
     </div>
@@ -443,18 +443,18 @@ function Explore({
         <label className="search-field">
           <span>⌕</span>
           <input
-            aria-label="搜尋停車場"
+            aria-label="Search car parks"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="搜尋停車場名稱…"
+            placeholder="Search car parks…"
           />
         </label>
         <select
-          aria-label="車輛類別"
+          aria-label="Vehicle type"
           value={type}
           onChange={(e) => setType(e.target.value)}
         >
-          <option value="">所有車型</option>
+          <option value="">All types</option>
           {Object.entries(TYPES).map(([k, v]) => (
             <option key={k} value={k}>
               {k} · {v}
@@ -462,32 +462,32 @@ function Explore({
           ))}
         </select>
         <select
-          aria-label="地區"
+          aria-label="District"
           value={district}
           onChange={(e) => setDistrict(e.target.value)}
         >
-          <option value="">所有地區</option>
+          <option value="">All districts</option>
           {parks.data?.districts.map((x) => (
             <option key={x}>{x}</option>
           ))}
         </select>
         <input
           className="compact"
-          aria-label="車高毫米"
+          aria-label="Vehicle height in millimetres"
           type="number"
           min="0"
           value={height}
           onChange={(e) => setHeight(e.target.value)}
-          placeholder="車高 mm"
+          placeholder="Height, mm"
         />
         <input
           className="compact"
-          aria-label="最高小時費率"
+          aria-label="Maximum hourly rate"
           type="number"
           min="0"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
-          placeholder="最高 $/h"
+          placeholder="Max $/h"
         />
         <label className="check">
           <input
@@ -495,7 +495,7 @@ function Explore({
             checked={onlyAvailable}
             onChange={(e) => setOnlyAvailable(e.target.checked)}
           />
-          只看可操作
+          Ready to park
         </label>
       </div>
       <ErrorText error={parks.error} />
@@ -503,14 +503,14 @@ function Explore({
         <section className="park-results">
           <div className="list-heading">
             <span>
-              找到 <b>{parks.data?.total || 0}</b> 個停車場
+              <b>{parks.data?.total || 0}</b> car parks found
             </span>
-            <small>已通過收費解析</small>
+            <small>Validated rates</small>
           </div>
           {parks.isPending ? (
-            <Empty text="正在載入停車場…" />
+            <Empty text="Loading car parks…" />
           ) : !rows.length ? (
-            <Empty text="目前沒有符合條件的車場。調整篩選或稍後再試。" />
+            <Empty text="No matching car parks. Adjust your filters or try again later." />
           ) : (
             rows.map((p) => {
               const a =
@@ -528,10 +528,10 @@ function Explore({
                       className={`availability-tag ${a?.can_operate ? "" : "muted"}`}
                     >
                       {a?.can_operate
-                        ? "● 可操作"
+                        ? "● Ready"
                         : !a?.occupancy.fresh
-                          ? "資料待更新"
-                          : "暫不可操作"}
+                          ? "Stale data"
+                          : "Unavailable"}
                     </span>
                   </div>
                   <h3>{p.name}</h3>
@@ -539,11 +539,11 @@ function Explore({
                   <div className="park-card-bottom">
                     <div>
                       <b>{a?.occupancy.exact ? a.occupancy.effective : "—"}</b>
-                      <span>有效空位</span>
+                      <span>Effective spaces</span>
                     </div>
                     <div>
                       <b>{a?.hourly_min ? `$${a.hourly_min}` : "—"}</b>
-                      <span>起 / 小時</span>
+                      <span>from / hour</span>
                     </div>
                     <span className="arrow">↗</span>
                   </div>
@@ -558,7 +558,7 @@ function Explore({
                 disabled={!offset}
                 onClick={() => setOffset(Math.max(0, offset - 100))}
               >
-                上一頁
+                Previous
               </button>
               <span>
                 {offset + 1} - {Math.min(offset + 100, parks.data?.total || 0)}
@@ -568,13 +568,13 @@ function Explore({
                 disabled={offset + 100 >= (parks.data?.total || 0)}
                 onClick={() => setOffset(offset + 100)}
               >
-                下一頁
+                Next
               </button>
             </div>
           ) : null}
         </section>
         <div className="map-area">
-          <Suspense fallback={<Empty text="正在準備地圖…" />}>
+          <Suspense fallback={<Empty text="Loading the map…" />}>
             <ParkingMap
               parks={rows}
               selected={selected}
@@ -592,8 +592,8 @@ function Explore({
           ) : (
             <div className="map-caption">
               <span>01 / EXPLORE</span>
-              <h2>在城市裡，找到你的下一站。</h2>
-              <p>點選地圖標記或左側車場，查看收費與空位。</p>
+              <h2>Your next stop, on the map.</h2>
+              <p>Select a map marker or a car park to see rates and availability.</p>
             </div>
           )}
         </div>
@@ -658,27 +658,27 @@ function ParkDetail({
   if (park.isPending)
     return (
       <div className="detail">
-        <Empty text="正在載入詳細資料…" />
+        <Empty text="Loading details…" />
       </div>
     );
   if (!park.data)
     return (
       <div className="detail">
-        <button onClick={close}>關閉</button>
+        <button onClick={close}>Close</button>
         <ErrorText error={park.error} />
       </div>
     );
   const p = park.data;
   return (
-    <section className="detail" aria-label="停車場詳情">
-      <button className="close" aria-label="關閉車場詳情" onClick={close}>
+    <section className="detail" aria-label="Car park details">
+      <button className="close" aria-label="Close car park details" onClick={close}>
         ×
       </button>
-      <p className="eyebrow">{p.district} / 車場詳情</p>
+      <p className="eyebrow">{p.district} / CAR PARK DETAILS</p>
       <h2>{p.name}</h2>
       <p className="address">{p.address}</p>
       <div className="owner">
-        ⌂ {p.owner ? `模擬經營者：${p.owner.nickname}` : "尚無模擬經營者"}
+        ⌂ {p.owner ? `Simulation operator: ${p.owner.nickname}` : "No simulation operator yet"}
         {!p.owner ? (
           <button
             disabled={busy}
@@ -686,7 +686,7 @@ function ParkDetail({
               void perform(`/parking-lots/${id}/claim`).catch(() => {})
             }
           >
-            圈定 · 1,000 金币
+            Claim · 1,000 coins
           </button>
         ) : null}
       </div>
@@ -706,33 +706,33 @@ function ParkDetail({
                   ? availability.occupancy.external
                   : availability.vacancy_type === "B"
                     ? availability.occupancy.external === 1
-                      ? "有位"
-                      : "無位"
+                      ? "Spaces available"
+                      : "Full"
                     : "—"}
               </strong>
-              <small>政府空位</small>
+              <small>Source spaces</small>
             </div>
             <span>−</span>
             <div>
               <strong>
                 {availability.occupancy.active + availability.occupancy.holds}
               </strong>
-              <small>本地占用</small>
+              <small>Local occupancy</small>
             </div>
             <span>=</span>
             <div>
               <strong>{availability.occupancy.effective ?? "—"}</strong>
-              <small>有效空位</small>
+              <small>Effective spaces</small>
             </div>
           </div>
           <p className="small">
-            來源更新：{fmt(availability.operator_updated_at)}
+            Source updated: {fmt(availability.operator_updated_at)}
             <br />
-            本地接收：{fmt(availability.received_at)}
+            Last received: {fmt(availability.received_at)}
           </p>
           {!availability.occupancy.fresh ? (
             <div className="warning">
-              資料已陳舊或缺失，暫不可開始停車或預約。
+              Source data is stale or missing. New parking and reservations are unavailable.
             </div>
           ) : null}
           <button
@@ -742,10 +742,10 @@ function ParkDetail({
               void perform(`/parking-lots/${id}/refresh`).catch(() => {})
             }
           >
-            ↻ 刷新空位（30 秒冷卻）
+            ↻ Refresh spaces (30s cooldown)
           </button>
           <div className="fee-box">
-            <span>普通周模擬小時費率</span>
+            <span>Standard weekly hourly rate</span>
             <strong>
               ${availability.hourly_min || "—"}
               {availability.hourly_max !== availability.hourly_min
@@ -753,28 +753,28 @@ function ParkDetail({
                 : ""}
             </strong>
             <p>
-              10 分鐘內免費；超過後按完整時長進位至小時。
+              Up to 10 minutes free. Longer stays are charged for the full duration, rounded up to whole hours.
               <br />
-              節假日模擬费用可能與實際收费不同。
+              Simulated holiday charges may differ from actual rates.
             </p>
           </div>
           <p className="small">
-            限高：
+            Height limit:
             {availability.height_basis === "ASSUMED_UNLIMITED"
-              ? "按不限高模擬（來源為 0，不代表現實保證）"
+              ? "No simulated limit (source value: 0; not a real-world guarantee)"
               : availability.height_mm
-                ? `${availability.height_mm / 1000} 米`
-                : "未知"}
+                ? `${availability.height_mm / 1000} m`
+                : "Unknown"}
           </p>
         </>
       ) : null}
       <label>
-        選擇你的車輛
+        Choose your vehicle
         <select
           value={vehicleId}
           onChange={(e) => setVehicleId(e.target.value)}
         >
-          <option value="">請選擇車輛</option>
+          <option value="">Select a vehicle</option>
           {vehicles.data?.results
             .filter((v) => v.status === "ACTIVE")
             .map((v) => (
@@ -788,26 +788,26 @@ function ParkDetail({
       {player &&
       vehicles.data?.results.filter((v) => v.status === "ACTIVE").length ===
         0 ? (
-        <p className="small">先到「我的車庫」購買一部車輛。</p>
+        <p className="small">Buy a vehicle in My garage first.</p>
       ) : null}
       <div className="segmented">
         <button
           className={!booking ? "active" : ""}
           onClick={() => setBooking(false)}
         >
-          現在停車
+          Park now
         </button>
         <button
           className={booking ? "active" : ""}
           onClick={() => setBooking(true)}
         >
-          預約時段
+          Reserve a time
         </button>
       </div>
       {booking ? (
         <>
           <label>
-            開始時間（本地時區）
+            Start (your local time)
             <input
               type="datetime-local"
               required
@@ -816,7 +816,7 @@ function ParkDetail({
             />
           </label>
           <label>
-            結束時間（本地時區）
+            End (your local time)
             <input
               type="datetime-local"
               required
@@ -825,8 +825,7 @@ function ParkDetail({
             />
           </label>
           <p className="small">
-            提前 1 分鐘至 24 小時；時長 5 分鐘至 24
-            小時。到時自動開始，仍會重新檢查外部空位。
+            Start 1 minute to 24 hours from now; stay 5 minutes to 24 hours. Availability is checked again at the scheduled start.
           </p>
         </>
       ) : null}
@@ -842,17 +841,17 @@ function ParkDetail({
         }
         onClick={() => void act().catch(() => {})}
       >
-        {!player ? "登入以開始" : booking ? "建立模擬預約 →" : "開始模擬停車 →"}
+        {!player ? "Sign in to start" : booking ? "Reserve in simulation →" : "Start simulated parking →"}
       </button>
-      <p className="small">Simulation only · 不會在現實車場保留車位。</p>
+      <p className="small">Simulation only · No real-world parking space is reserved.</p>
       <details>
-        <summary>查看原文收費與來源證據</summary>
+        <summary>Original rates and source evidence</summary>
         {availability?.rate_rules?.map((r) => (
           <blockquote key={r.id}>{r.evidence_quote}</blockquote>
         ))}
-        <p className="source-text">{p.remarks?.tc || p.remarks?.en}</p>
+        <p className="source-text">{p.remarks?.en || p.remarks?.tc}</p>
         <a href={p.source_url} target="_blank" rel="noreferrer">
-          運輸署原始資料 ↗
+          Transport Department source ↗
         </a>
       </details>
     </section>
@@ -872,7 +871,7 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
     <div className="content-page">
       <section>
         <h2>
-          我的車輛{" "}
+          My vehicles{" "}
           <small>
             {owned.data?.results.filter((v) => v.status === "ACTIVE").length ||
               0}
@@ -880,7 +879,7 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
         </h2>
         <ErrorText error={owned.error} />
         {!owned.data?.results.length ? (
-          <Empty text="車庫還是空的。從下方選擇第一部車吧。" />
+          <Empty text="Your garage is empty. Choose your first vehicle below." />
         ) : (
           <div className="vehicle-grid">
             {owned.data.results.map((v) => (
@@ -896,7 +895,7 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
                   {v.model.brand} {v.model.name}
                 </h3>
                 <p>
-                  {v.model.variant} · 高 {v.model.height_mm} mm
+                  {v.model.variant} · Height {v.model.height_mm} mm
                 </p>
                 <button
                   className="secondary"
@@ -906,8 +905,8 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
                   }
                 >
                   {v.status === "ACTIVE"
-                    ? `回收 · +${v.model.recycle_value} 金币`
-                    : "已回收 · 歷史保留"}
+                    ? `Recycle · +${v.model.recycle_value} coins`
+                    : "Recycled · History retained"}
                 </button>
               </article>
             ))}
@@ -915,15 +914,15 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
         )}
       </section>
       <section>
-        <h2>選擇下一部座駕</h2>
+        <h2>Choose your next vehicle</h2>
         <p className="section-caption">
-          每款車輛保留具體版本與高度來源。售價及回收價為模擬設定。
+          Each vehicle has a specific variant and a verified height source. Purchase and recycling prices are simulation settings.
         </p>
         <ErrorText error={models.error} />
         {models.isPending ? (
-          <Empty text="正在載入車型…" />
+          <Empty text="Loading vehicles…" />
         ) : !models.data?.results.length ? (
-          <Empty text="車型資料尚未通過來源校驗，暫時沒有可購買車型。" />
+          <Empty text="No vehicle models have passed source validation yet." />
         ) : (
           <div className="vehicle-grid">
             {models.data.results.map((m) => (
@@ -936,10 +935,10 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
                 </h3>
                 <p>{m.variant}</p>
                 <dl>
-                  <dt>車身高度</dt>
+                  <dt>Overall height</dt>
                   <dd>{m.height_mm} mm</dd>
-                  <dt>回收價值</dt>
-                  <dd>{m.recycle_value} 金币</dd>
+                  <dt>Recycling value</dt>
+                  <dd>{m.recycle_value} coins</dd>
                 </dl>
                 <a
                   className="small"
@@ -947,7 +946,7 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  查看原廠规格 ↗
+                  Manufacturer specifications ↗
                 </a>
                 <button
                   className="primary full"
@@ -958,7 +957,7 @@ function Garage({ perform, busy }: { perform: Perform; busy: boolean }) {
                     )
                   }
                 >
-                  購買 · {m.price} 金币
+                  Buy · {m.price} coins
                 </button>
               </article>
             ))}
@@ -985,7 +984,7 @@ function ParkingHistory({
     <div className="content-page">
       <ErrorText error={query.error} />
       {!query.data?.results.length ? (
-        <Empty text="還沒有停車記錄。到地圖選擇一個停車場，開始體驗。" />
+        <Empty text="No parking history yet. Choose a car park on the map to begin." />
       ) : (
         query.data.results.map((s) => (
           <article className="record-card" key={s.id}>
@@ -995,11 +994,11 @@ function ParkingHistory({
               </span>
               <h3>{s.park_name}</h3>
               <p>
-                車輛 #{s.vehicle_id} · 停車 #{s.id}
+                Vehicle #{s.vehicle_id} · Parking #{s.id}
               </p>
               <p className="small">
-                開始 {fmt(s.started_at)}
-                {s.ended_at ? ` ／ 結束 ${fmt(s.ended_at)}` : ""}
+                Started {fmt(s.started_at)}
+                {s.ended_at ? ` / Ended ${fmt(s.ended_at)}` : ""}
               </p>
             </div>
             {s.status === "ACTIVE" ? (
@@ -1010,31 +1009,31 @@ function ParkingHistory({
                   void perform(`/parking-sessions/${s.id}/end`).catch(() => {})
                 }
               >
-                結束並結算
+                End parking & pay
               </button>
             ) : (
               <strong className="fee-total">
-                {s.charge?.total || "0.00"} <small>金币</small>
+                {s.charge?.total || "0.00"} <small>coins</small>
               </strong>
             )}
             {s.charge ? (
               <details className="charge-details">
                 <summary>
                   {s.charge.free
-                    ? "免費短停"
-                    : `${s.charge.billed_hours} 個計費小時`}{" "}
-                  · 查看收费明細
+                    ? "Free short stay"
+                    : `${s.charge.billed_hours} billed ${s.charge.billed_hours === 1 ? "hour" : "hours"}`}{" "}
+                  · View charge details
                 </summary>
                 <p>
-                  實際時長 {s.charge.duration_seconds} 秒 · 結算{" "}
+                  Actual duration {s.charge.duration_seconds} seconds · Settled{" "}
                   {fmt(s.charge.settled_at)}
                 </p>
                 {s.charge.lines.map((line) => (
                   <div className="charge-line" key={line.hour_index}>
                     <span>
-                      第 {line.hour_index + 1} 小時 · {fmt(line.block_start_at)}
+                      Hour {line.hour_index + 1} · {fmt(line.block_start_at)}
                     </span>
-                    <b>{line.amount} 金币</b>
+                    <b>{line.amount} coins</b>
                   </div>
                 ))}
               </details>
@@ -1055,11 +1054,11 @@ function Bookings({ perform, busy }: { perform: Perform; busy: boolean }) {
   return (
     <div className="content-page">
       <div className="information">
-        預約只保留本系統的模擬容量。開始時會再檢查外部空位、資料與餘額；可能因外部狀態改變而失敗。
+        Reservations hold simulated capacity only. Availability, source freshness and your balance are checked again at the start, so a booking may fail if conditions change.
       </div>
       <ErrorText error={query.error} />
       {!query.data?.results.length ? (
-        <Empty text="還沒有預約。從地圖的車場詳情選擇一個時段。" />
+        <Empty text="No reservations yet. Select a time in a car park’s details." />
       ) : (
         query.data.results.map((r) => (
           <article className="record-card" key={r.id}>
@@ -1072,7 +1071,7 @@ function Bookings({ perform, busy }: { perform: Perform; busy: boolean }) {
                 {fmt(r.start_at)} → {fmt(r.end_at)}
               </p>
               <p className="small">
-                車輛 #{r.vehicle_id} · 預約 #{r.id}
+                Vehicle #{r.vehicle_id} · Reservation #{r.id}
               </p>
               {r.failure_reason ? (
                 <p className="inline-error">{r.failure_reason}</p>
@@ -1086,7 +1085,7 @@ function Bookings({ perform, busy }: { perform: Perform; busy: boolean }) {
                   void perform(`/reservations/${r.id}/cancel`).catch(() => {})
                 }
               >
-                取消預約
+                Cancel reservation
               </button>
             ) : null}
           </article>
@@ -1105,12 +1104,11 @@ function Claims() {
   return (
     <div className="content-page">
       <div className="information">
-        最多同時經營 5
-        個車場。收益歸停車開始時的經營者；車場確認不可用時，系統會清退並保留歷史，圈定成本不退還。
+        Operate up to 5 car parks. Income goes to the operator recorded when parking starts. If a car park becomes unavailable, operating rights are released and history is retained. Claim costs are not refunded.
       </div>
       <ErrorText error={query.error} />
       {!query.data?.results.length ? (
-        <Empty text="目前沒有有效經營權。可到地圖圈定一個無主車場。" />
+        <Empty text="You have no active operating rights. Claim an unowned car park on the map." />
       ) : (
         query.data.results.map((c) => (
           <article className="record-card" key={c.id}>
@@ -1122,11 +1120,11 @@ function Claims() {
             <div className="claim-metrics">
               <div>
                 <b>{c.active_sessions}</b>
-                <small>活動停車</small>
+                <small>Active parking</small>
               </div>
               <div>
                 <b>{c.income}</b>
-                <small>累計收入 · 金币</small>
+                <small>Total income · coins</small>
               </div>
             </div>
           </article>
@@ -1143,12 +1141,12 @@ function WalletPage({ perform, busy }: { perform: Perform; busy: boolean }) {
   });
   const [confirm, setConfirm] = useState(false);
   const labels: Record<string, string> = {
-    SIGNUP_GRANT: "初始金币",
-    VEHICLE_PURCHASE: "購買車輛",
-    VEHICLE_RECYCLE: "車輛回收",
-    PARKING_CLAIM: "圈定經營權",
-    PARKING_FEE: "停車支出",
-    PARKING_INCOME: "經營收入",
+    SIGNUP_GRANT: "Welcome grant",
+    VEHICLE_PURCHASE: "Vehicle purchase",
+    VEHICLE_RECYCLE: "Vehicle recycling",
+    PARKING_CLAIM: "Operating rights",
+    PARKING_FEE: "Parking payment",
+    PARKING_INCOME: "Parking income",
   };
   return (
     <div className="content-page">
@@ -1156,25 +1154,25 @@ function WalletPage({ perform, busy }: { perform: Perform; busy: boolean }) {
       <div className="wallet-hero">
         <p className="eyebrow">YOUR COIN WALLET</p>
         <h2>
-          {query.data?.player.balance || "—"} <small>金币</small>
+          {query.data?.player.balance || "—"} <small>coins</small>
         </h2>
-        <p>所有收入與支出都有記錄；金币不能兌換現金。</p>
+        <p>All income and spending are recorded. Coins have no cash value.</p>
       </div>
       {query.data && query.data.player.balance_minor <= 0 ? (
         <div className="warning">
-          餘額須恢復為正數才能開始新停車或預約；已有停車仍可結算。
+          A positive balance is required for new parking or reservations. You can still settle existing parking.
         </div>
       ) : null}
-      <h2>交易流水</h2>
+      <h2>Transaction history</h2>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>交易</th>
-              <th>時間</th>
-              <th>變動</th>
-              <th>交易後餘額</th>
-              <th>關聯記錄</th>
+              <th>Transaction</th>
+              <th>Time</th>
+              <th>Amount</th>
+              <th>Balance after</th>
+              <th>Reference</th>
             </tr>
           </thead>
           <tbody>
@@ -1194,9 +1192,9 @@ function WalletPage({ perform, busy }: { perform: Perform; busy: boolean }) {
         </table>
       </div>
       <section className="end-game">
-        <h3>結束這次遊戲</h3>
+        <h3>End this game</h3>
         <p>
-          關閉頁面不會結束遊戲。主動結束會取消未開始預約、釋放經營權並撤銷會話，歷史記錄保留。請先結束自己的全部停車。
+          Closing this page does not end your game. Ending it cancels upcoming reservations, releases operating rights and signs you out. Your history is retained. End all active parking first.
         </p>
         <label className="check">
           <input
@@ -1204,7 +1202,7 @@ function WalletPage({ perform, busy }: { perform: Perform; busy: boolean }) {
             checked={confirm}
             onChange={(e) => setConfirm(e.target.checked)}
           />
-          我確認結束遊戲並釋放經營權
+          I confirm that I want to end this game and release my operating rights.
         </label>
         <button
           className="danger"
@@ -1213,7 +1211,7 @@ function WalletPage({ perform, busy }: { perform: Perform; busy: boolean }) {
             void perform("/end-game", { confirm: true }).catch(() => {})
           }
         >
-          確認結束遊戲
+          Confirm end game
         </button>
       </section>
     </div>

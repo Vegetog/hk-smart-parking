@@ -36,7 +36,7 @@ export default function ParkingMap({
       maxZoom: 20,
       crossOrigin: "anonymous",
       attributions:
-        'Map from Lands Department · <a href="https://portal.csdi.gov.hk/" target="_blank" rel="noreferrer">CSDI Portal</a> · <a href="https://tools.csdi.gov.hk/csdi-webpage/doc/TNC" target="_blank" rel="noreferrer">使用條款</a>',
+        'Map from Lands Department · <a href="https://portal.csdi.gov.hk/" target="_blank" rel="noreferrer">CSDI Portal</a> · <a href="https://tools.csdi.gov.hk/csdi-webpage/doc/TNC" target="_blank" rel="noreferrer">Terms of use</a>',
     });
     tiles.on("tileloaderror", () => setTileError(true));
     const map = new Map({
@@ -126,20 +126,20 @@ export default function ParkingMap({
         ref={element}
         className="map"
         role="region"
-        aria-label="香港停車場地圖"
+        aria-label="Hong Kong car park map"
       />
       <div className="map-key">
-        <span className="dot" /> 可操作 <span className="dot grey" /> 暫不可操作
+        <span className="dot" /> Ready <span className="dot grey" /> Unavailable
       </div>
       {tileError ? (
         <p className="map-warning">
-          底圖部分圖塊暫時無法載入；仍可使用左側列表。
+          Some map tiles could not load. You can still use the car park list.
         </p>
       ) : null}
       <div className="map-brand">
         <img
           src="https://api.hkmapservice.gov.hk/mapapi/landsdlogo.jpg"
-          alt="地政總署 Lands Department"
+          alt="Lands Department"
         />{" "}
         Map from Lands Department
       </div>

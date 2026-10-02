@@ -148,7 +148,7 @@ def import_park(row, extracted=None, force=False):
             "name_en": row.get("name_en") or source_id,
             "name_tc": row.get("name_tc") or "",
             "name_sc": row.get("name_sc") or "",
-            "address": row.get("displayAddress_tc") or row.get("displayAddress_en") or "",
+            "address": row.get("displayAddress_en") or row.get("displayAddress_tc") or "",
             "district": row.get("district_en") or "",
             "latitude": row["latitude"],
             "longitude": row["longitude"],
