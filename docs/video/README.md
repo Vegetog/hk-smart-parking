@@ -11,4 +11,4 @@ The last-space concurrency experiment used the public HTTP API. The source repor
 
 Original source evidence and user-entered nicknames are retained in their source language. Presentation screenshots focus on English application content. Test clocks and synthetic source fixtures are used only in the isolated test database.
 
-This is a technical draft. Actual member contributions, group review, final publication links and course submission remain pending. The video has not been uploaded, and no submission receipt is claimed.
+This is a technical draft. Actual member contributions, group review, final publication links and course submission remain pending. The video draft is distributed as an asset of the private GitHub v0.1.0 release. Course-specific hosting and independent access verification remain pending; no submission receipt is claimed.

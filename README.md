@@ -6,7 +6,34 @@ A DSC5003 database project using real government parking data with a separate lo
 
 Django 5.2, MySQL 8.4 InnoDB at READ COMMITTED, React 19, Vite, TanStack Query and OpenLayers. Gemini extracts candidate facts; the backend and database enforce all business rules. Seven vehicle classes have specific variants with manufacturer height evidence. The full recorded source import processed 554 parks and published 47. Current availability may differ.
 
-The local implementation passes 75 MySQL tests. Actual group details, member contributions, independent reproduction, final published links and course submission remain pending. See [acceptance evidence](docs/ACCEPTANCE.md) and the [English report](docs/report/report.md).
+The local implementation passes 75 MySQL tests. Actual group details, member contributions, independent reproduction, course-facing access checks and course submission remain pending. See [acceptance evidence](docs/ACCEPTANCE.md) and the [English report](docs/report/report.md).
+
+## First release and team collaboration
+
+Repository: [Vegetog/hk-smart-parking](https://github.com/Vegetog/hk-smart-parking) (private). The shared branch is `main`; [v0.1.0](https://github.com/Vegetog/hk-smart-parking/releases/tag/v0.1.0) is the first technical release, with the source delivery ZIP, English PDF draft and narrated video draft as release assets.
+
+The repository owner can invite teammates through **Settings → Collaborators → Add people**. Invited teammates must accept the invitation and sign in before accessing the code or release downloads.
+
+```sh
+git clone https://github.com/Vegetog/hk-smart-parking.git
+cd hk-smart-parking
+```
+
+Follow the container startup instructions below. GitHub hosts the code and release files; it does not run this Django/MySQL application. The owner's local players, coin balances and database are not part of the repository; each fresh setup starts with its own database and needs the real-data imports.
+
+For changes, update `main`, create a feature branch, and submit a pull request:
+
+```sh
+git switch main
+git pull --ff-only
+git switch -c feature/your-change
+# Make and verify your changes, then commit them.
+git add <changed-files>
+git commit -m "Describe your change"
+git push -u origin feature/your-change
+```
+
+Open a pull request targeting `main`, describe the change and its verification, and ask a teammate to review it. Keep Gemini keys, `.env`, database files and session cookies outside Git. Share any required key through a separate private channel, never an issue or commit.
 
 ## Container startup
 
@@ -122,6 +149,6 @@ Never commit keys, `.env`, database volumes or session cookies. Example database
 
 The editable report is `docs/report/report.md`; its PDF is `docs/report/XXXX-report-draft.pdf`. The approximately nine-minute English video is `docs/video/parking-technical-demo-draft.mp4`, excluded from Git but included in the delivery ZIP. Its labelled synthetic narration uses macOS Daniel. Generation requires ReportLab, Poppler, FFmpeg, ffprobe and that installed voice; these are material-generation dependencies, not application runtime dependencies.
 
-`deliverables/hk-smart-parking.zip` includes committed source, the report PDF, video and VERSION.txt with the delivered commit. It excludes secrets, database volumes and dependency caches. Team details, final publishing and submission still need to be completed.
+`deliverables/hk-smart-parking.zip` includes committed source, the report PDF, video and VERSION.txt with the delivered commit. It excludes secrets, database volumes and dependency caches. The same materials are attached to the first GitHub release. Team details, independent review, course-facing publication permissions and submission still need to be completed.
 
 Additional design notes: [plan](PLAN.md), [decisions](docs/decisions.md), [API](docs/API.md), [database](docs/DATABASE.md), [coverage](docs/SOURCE_COVERAGE.md), [status](docs/STATUS.md). Internal implementation notes remain in Chinese; the application and course-facing report/video are English.
