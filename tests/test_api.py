@@ -22,7 +22,18 @@ def signed_client(world):
 
 
 def test_csrf_session_and_ownership(world):
+    before_grants = CoinTransaction.objects.filter(type="SIGNUP_GRANT").count()
     client, csrf = signed_client(world)
+    assert CoinTransaction.objects.filter(type="SIGNUP_GRANT").count() == before_grants
+    assert Client().get("/api/my/vehicles").status_code == 401
+    own_park = client.post(
+        "/api/parking-sessions",
+        {"vehicle_id": world["vehicles"][0].pk, "availability_id": world["parks"][0].availability.get().pk},
+        content_type="application/json",
+        HTTP_X_CSRFTOKEN=csrf,
+        HTTP_IDEMPOTENCY_KEY="own-park",
+    )
+    assert own_park.status_code == 403
     assert (
         client.post(
             "/api/vehicles",

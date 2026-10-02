@@ -46,9 +46,9 @@ Visual: English reservation history and the recorded automatic start and end.
 
 ## 07:00–08:00 Verification and the query experiment
 
-Seventy-two automated tests pass on real MySQL eight point four at read-committed isolation. They cover charging boundaries, midnight transitions, competing requests, retries, negative settlement, source freshness and rollback. Test fixtures and controlled clocks stay in an independent test database. They are not presented as live government experiments. A separate query experiment generated fifty thousand synthetic ledger rows with a fixed seed and one thousand players. We measured the same wallet query thirty times after warming the cache. A compound index on player and time reduced the observed median from about three point seven one milliseconds to zero point two six milliseconds. Both versions returned the same record identifiers. These numbers describe that query and data distribution, not whole-site production throughput. The project retains the execution plans, raw samples, commands and evidence boundaries so another member can reproduce the experiment and assess what it actually establishes.
+Seventy-five automated tests pass on real MySQL eight point four at read-committed isolation. They cover charging boundaries, midnight transitions, competing requests, retries, negative settlement, source freshness and rollback. Test fixtures and controlled clocks stay in an independent test database. They are not presented as live government experiments. A separate query experiment generated fifty thousand synthetic ledger rows with a fixed seed and one thousand players. We measured the same wallet query thirty times after warming the cache. A compound index on player and time reduced the observed median from about three point seven one milliseconds to zero point two six milliseconds. Both versions returned the same record identifiers. These numbers describe that query and data distribution, not whole-site production throughput. The project retains the execution plans, raw samples, commands and evidence boundaries so another member can reproduce the experiment and assess what it actually establishes.
 
-Visual: English performance chart, 72-test result and experiment conditions.
+Visual: English performance chart, 75-test result and experiment conditions.
 
 ## 08:00–09:00 Delivery and remaining review
 

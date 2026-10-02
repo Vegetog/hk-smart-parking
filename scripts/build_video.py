@@ -23,7 +23,7 @@ chapters=[
  ('One transaction, consistent results','Ordered locks and rediscovery / Unique database constraints / Replayable requests',None),
  ('Charges and operator income','Up to 600 seconds free / Longer stays: full duration, rounded up / Rate and recipient frozen at start','english-parking.png'),
  ('Reservations are time intervals','Half-open intervals / Capacity checked again at start / History retained after cleanup','english-reservations.png'),
- ('Reproducible database evidence','72 tests on real MySQL / 50,000 synthetic ledger rows / Same results before and after indexing',None),
+ ('Reproducible database evidence','75 tests on real MySQL / 50,000 synthetic ledger rows / Same results before and after indexing',None),
  ('Delivery and review','Reproduction steps and source evidence / English report and video / Team details and publishing pending','english-mobile.png'),
 ]
 c=canvas.Canvas(str(render/'chapters.pdf'),pagesize=(1280,720))

@@ -74,6 +74,13 @@ def test_only_two_full_source_runs_remove_missing_park(world):
         call_command("sync_parking", skip_vacancy=True, stdout=StringIO())
         missing.refresh_from_db()
         assert missing.missing_sync_count == 1 and missing.operational_status == "ACTIVE"
+        with (
+            patch("parking.management.commands.sync_parking.fetch_json", side_effect=TimeoutError),
+            pytest.raises(TimeoutError),
+        ):
+            call_command("sync_parking", skip_vacancy=True, stdout=StringIO())
+        missing.refresh_from_db()
+        assert missing.missing_sync_count == 1 and missing.operational_status == "ACTIVE"
         call_command("sync_parking", skip_vacancy=True, stdout=StringIO())
     missing.refresh_from_db()
     assert missing.operational_status == "UNAVAILABLE"

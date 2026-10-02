@@ -64,7 +64,7 @@ Rates are selected in Hong Kong time. Stays of at most 600 seconds are free. Lon
 
 ## 6. Evaluation and results
 
-The current suite passes 72 tests on real MySQL 8.4.11 at READ COMMITTED, with JUnit output in docs/evidence/tests.xml. Test fixtures and controlled clocks stay in the separate test_hk_parking database. They are not presented as real government availability experiments. The full requirement-to-evidence mapping is docs/ACCEPTANCE.md.
+The current suite passes 75 tests on real MySQL 8.4.11 at READ COMMITTED, with JUnit output in docs/evidence/tests.xml. Test fixtures and controlled clocks stay in the separate test_hk_parking database. They are not presented as real government availability experiments. The full requirement-to-evidence mapping is docs/ACCEPTANCE.md.
 
 Rule tests cover 599, 600, 601, 3,600, 3,601 and 4,200 seconds; Hong Kong midnight and weekday changes; full-week coverage; and rounding. A seeded set of 250 interval cases is checked against an independent time-point reference. Concurrent connections test the last space, competing claims, one vehicle at two parks and purchases sharing one balance.
 

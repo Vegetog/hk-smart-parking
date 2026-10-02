@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+import pytest
 from parking.management.commands.run_scheduler import reservation_tick
 from parking.models import ParkingLot, ParkingSession, RateVersion, Reservation
 from parking.services import reserve, start_parking
@@ -42,7 +43,12 @@ def vacancy(world):
 
 
 def test_invalid_rates_cannot_be_restored_by_vacancy(world):
+    from parking.models import ParkingClaim
+    from parking.services import claim
+
     park = world["parks"][2]
+    claim(world["players"][0].pk, park.pk, "claim-before-removal")
+    old_claim = ParkingClaim.objects.get(park=park, released_at__isnull=True)
     rejected = {"categories": []}
     import_park(source(world), rejected, force=True)
     sync_vacancy(vacancy(world))
@@ -54,6 +60,10 @@ def test_invalid_rates_cannot_be_restored_by_vacancy(world):
     park.refresh_from_db()
     assert park.operational_status == "ACTIVE"
     assert park.availability.get().rates.filter(enabled=True).count() == 1
+    old_claim.refresh_from_db()
+    assert old_claim.released_at is not None
+    assert not park.claims.filter(released_at__isnull=True).exists()
+    assert park.claims.count() == 1
 
 
 def test_closed_source_cleans_up_even_when_llm_fails(world):
@@ -90,19 +100,38 @@ def test_identical_llm_inputs_reuse_candidate_but_keep_distinct_audit(world):
     assert evidence.evidence_json["reused_extraction_id"] is not None
 
 
-def test_rejected_candidate_remains_auditable(world):
+@pytest.mark.parametrize(
+    "defect,expected_status,reason",
+    [
+        ("invented_quote", "ERROR", "evidence not found"),
+        ("week_gap", "NO_SUPPORTED_RATE", "ordinary week rate gap or overlap"),
+        ("complex_tariff", "NO_SUPPORTED_RATE", "unsupported or unresolved rule"),
+        ("height_conflict", "NO_SUPPORTED_RATE", "height conflict"),
+    ],
+)
+def test_rejected_candidate_remains_auditable(world, defect, expected_status, reason):
     from copy import deepcopy
 
     from parking.models import ExtractionResult
 
     candidate = deepcopy(world["extraction"])
-    candidate["categories"][0]["hourly_rules"][0]["evidence_quote"] = "invented quote"
+    category = candidate["categories"][0]
+    if defect == "invented_quote":
+        category["hourly_rules"][0]["evidence_quote"] = "invented quote"
+    elif defect == "week_gap":
+        category["hourly_rules"][0]["weekdays"] = [0, 1, 2, 3, 4, 5]
+    elif defect == "complex_tariff":
+        category["unresolved_exceptions"] = ["First hour price and subsequent hourly price differ."]
+    else:
+        category["height_conflict"] = True
     result = import_park(source(world), candidate, force=True)
-    assert result["status"] == "ERROR"
+    assert result["status"] == expected_status
     audit = ExtractionResult.objects.latest("pk")
     assert audit.evidence_json["model_output"] == candidate
-    assert "evidence not found" in audit.evidence_json["rejected"][0]["reasons"]
-    assert world["parks"][2].availability.get().rates.filter(enabled=True).count() == 1
+    assert reason in audit.evidence_json["rejected"][0]["reasons"]
+    assert world["parks"][2].availability.get().rates.filter(enabled=True).count() == (
+        1 if expected_status == "ERROR" else 0
+    )
 
 
 def test_rejection_prose_cannot_be_mistaken_for_validation_failure(world):

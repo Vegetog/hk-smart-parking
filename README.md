@@ -6,7 +6,7 @@ A DSC5003 database project using real government parking data with a separate lo
 
 Django 5.2, MySQL 8.4 InnoDB at READ COMMITTED, React 19, Vite, TanStack Query and OpenLayers. Gemini extracts candidate facts; the backend and database enforce all business rules. Seven vehicle classes have specific variants with manufacturer height evidence. The full recorded source import processed 554 parks and published 47. Current availability may differ.
 
-The local implementation passes 72 MySQL tests. Actual group details, member contributions, independent reproduction, final published links and course submission remain pending. See [acceptance evidence](docs/ACCEPTANCE.md) and the [English report](docs/report/report.md).
+The local implementation passes 75 MySQL tests. Actual group details, member contributions, independent reproduction, final published links and course submission remain pending. See [acceptance evidence](docs/ACCEPTANCE.md) and the [English report](docs/report/report.md).
 
 ## Container startup
 
@@ -103,7 +103,8 @@ Tests use a separate real MySQL database, `test_hk_parking`. Controlled clocks, 
 ```sh
 # A temporary-table experiment; no live ledger is changed.
 uv run python backend/manage.py benchmark_queries --output docs/evidence/query-benchmark-rerun.json
-# Read-only live ledger checks.
+# Read-only operations and live ledger checks.
+uv run python scripts/audit_operations.py
 uv run python scripts/verify_ledger.py
 # Full import with two workers.
 uv run python backend/manage.py sync_parking --workers 2

@@ -119,6 +119,17 @@ def test_reservation_hold_conversion_and_automatic_end(world):
         now=now,
     )
     rid = result["reservation_id"]
+    with pytest.raises(DomainError, match="overlapping reservation"):
+        s.reserve(
+            p.pk,
+            v.pk,
+            availability.pk,
+            now + timedelta(minutes=3),
+            now + timedelta(minutes=8),
+            "overlapping-booking",
+            now=now,
+        )
+    assert Reservation.objects.filter(vehicle=v).count() == 1
     assert s.occupancy(availability, now)["effective"] == 1
     assert s.occupancy(availability, now)["direct_capacity"] == 0
     with pytest.raises(DomainError):
