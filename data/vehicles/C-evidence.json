@@ -2,7 +2,7 @@
   "type_id": "C",
   "brand": "Mercedes-Benz",
   "model_name": "Tourismo",
-  "variant": "Tourismo M/2 原廠歐洲規格",
+  "variant": "Tourismo M/2, manufacturer European specification",
   "height_mm": 3680,
   "source_url": "https://www.mercedes-benz-bus.com/gb/en/models/tourismo-rhd/facts-tourismo-rhd.pdf",
   "evidence_quote": "Elevation [mm] 3,680",
@@ -13,12 +13,12 @@
     "schema": "vehicle-height-v1",
     "variant_evidence": "Tourismo M/2",
     "reviewed_expected_height_mm": 3680,
-    "scope": "Tourismo M/2 原廠歐洲規格"
+    "scope": "Tourismo M/2, manufacturer European specification"
   },
   "retrieved_at": "2026-10-02T06:52:56.246052+00:00",
   "mapping": {
     "source_vehicle_class": "manufacturer: touring coach",
     "registration_match": "Tourismo M/2",
-    "mapping_reason": "本月政府 CSV 未匹配；厂家 touring coach 及载客规格，映射旅游巴 C，欧洲具体版本。"
+    "mapping_reason": "No matching registration was found in the sampled month. The manufacturer identifies this European variant as a touring coach."
   }
 }

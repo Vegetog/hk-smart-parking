@@ -1,6 +1,6 @@
 # Third-party notices
 
-本项目保留以下直接前端依赖的原始许可文本。完整依赖树及版本见 frontend/package-lock.json；Python 依赖见 uv.lock。政府数据与地图使用条款、厂商规格来源见 docs/SOURCES.md。
+The following notices cover direct frontend dependencies. See frontend/package-lock.json and uv.lock for pinned versions, and docs/SOURCES.md for data attribution.
 
 ## react 19.3.0
 

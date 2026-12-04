@@ -2,8 +2,6 @@
 
 ParkLab lets you explore Hong Kong car parks, buy a simulated vehicle, and try parking or reserving a space against the latest published vacancy. Each stay creates a record you can follow from the map to the driver's wallet and the operator's income. Parking, bookings and coins exist only inside the simulation.
 
-![ParkLab map with car park search and availability](docs/evidence/english-home.png)
-
 ## Run locally with Docker
 
 You need Git, Docker with Compose v2, and a Google Gemini API key for the data imports. The importers read government feeds and manufacturer specifications over the network. Gemini extracts candidate tariff and vehicle facts from those sources. Importing data can incur API charges.
@@ -85,7 +83,7 @@ uv run ruff check backend tests
 npm --prefix frontend run build
 ```
 
-The tests use a separate MySQL database, `test_hk_parking`, and cover reservation overlap, contention for the last space, retry handling and settlement rollback. The [reproduction notes](docs/REPRODUCIBILITY.md) describe the query benchmark and recorded results.
+The tests use a separate MySQL database, `test_hk_parking`, and cover reservation overlap, contention for the last space, retry handling and settlement rollback. The [reproduction notes](docs/REPRODUCIBILITY.md) describe how to reproduce the query benchmark.
 
 ## Explore the source
 

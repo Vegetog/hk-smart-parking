@@ -88,7 +88,7 @@ function ErrorText({ error }: { error: Error | null }) {
 function Notice() {
   return (
     <p className="notice">
-      A classroom simulation, not an official parking or booking service. Coins and
+      A local simulation, not an official parking or booking service. Coins and
       operating rights exist only in this system. Rates and height limits are
       extracted by AI and have not been confirmed by an operator. The 10-minute
       free period is a simulation rule; holiday charges may differ in reality.
@@ -160,7 +160,7 @@ export default function App() {
           </div>
         </a>
         <span className="course-pill">
-          DSC5003 <i /> CLASSROOM DEMO
+          HONG KONG <i /> PARKING SIMULATOR
         </span>
         <div className="account">
           {player ? (
@@ -339,7 +339,7 @@ function AuthModal({
           {register ? "Pick a nickname. Start exploring." : "Welcome back."}
         </h2>
         <p>
-          Use a nickname, no password needed. This sign-in is for a controlled classroom demo. Please do not enter personal information.
+          Use a nickname, no password needed. This sign-in is for a local demo. Please do not enter personal information.
         </p>
         <div className="segmented">
           <button

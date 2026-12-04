@@ -3,7 +3,7 @@
     "type_code": "P",
     "brand": "Toyota",
     "model_name": "Camry HEV",
-    "variant": "香港 Camry HEV E-CVT",
+    "variant": "Hong Kong Camry HEV E-CVT",
     "match": "Camry HEV",
     "url": "https://www.toyota.com.hk/en/our-vehicles/camry",
     "expected_height_mm": 1455,
@@ -11,13 +11,13 @@
     "recycle_coins": 600,
     "source_vehicle_class": "Private Car",
     "registration_match": "CAMRY",
-    "mapping_reason": "政府 Private Car；厂家香港 Camry HEV 为私家房车。"
+    "mapping_reason": "The registration class is Private Car. Toyota Hong Kong lists the Camry HEV sedan."
   },
   {
     "type_code": "M",
     "brand": "Honda",
     "model_name": "PCX160",
-    "variant": "香港 2025YM PCX160",
+    "variant": "Hong Kong 2025 model year PCX160",
     "match": "PCX160 2025YM",
     "url": "https://www.honda-hk.com/product/pcx160",
     "expected_height_mm": 1125,
@@ -25,13 +25,13 @@
     "recycle_coins": 250,
     "source_vehicle_class": "Motorcycle",
     "registration_match": "PCX160",
-    "mapping_reason": "政府 Motorcycle + SOLO；厂家 PCX160 整车。"
+    "mapping_reason": "The Motorcycle / SOLO registration matches the complete Honda PCX160."
   },
   {
     "type_code": "L",
     "brand": "Toyota",
     "model_name": "HIACE",
-    "variant": "香港 Luxury Automatic",
+    "variant": "Hong Kong Luxury Automatic",
     "match": "HIACE Luxury (Automatic)",
     "url": "https://www.toyota.com.hk/en/our-vehicles/hiace",
     "expected_height_mm": 1990,
@@ -39,13 +39,13 @@
     "recycle_coins": 900,
     "source_vehicle_class": "LGV",
     "registration_match": "HIACE",
-    "mapping_reason": "政府 LGV + VAN；厂家香港 HIACE 对应轻型货车。"
+    "mapping_reason": "The LGV / VAN registration matches the Hong Kong Toyota HIACE."
   },
   {
     "type_code": "H",
     "brand": "Isuzu",
     "model_name": "CYH52",
-    "variant": "CYH52TXZ-7S-VI-C 30噸原廠車陣，未加裝貨箱",
+    "variant": "CYH52TXZ-7S-VI-C 30-tonne chassis, no cargo body",
     "match": "CYH52TXZ-7S-VI-C 30 ton, not -HD 38 ton",
     "url": "https://www.isuzu.com.hk/uploads/series/3/product/10/6a387101-6278-43c2-84ef-d6a0cb382224.pdf",
     "expected_height_mm": 3075,
@@ -53,13 +53,13 @@
     "recycle_coins": 1300,
     "source_vehicle_class": "HGV",
     "registration_match": "CYH52TXZ-7S-VI-C",
-    "mapping_reason": "政府 HGV；厂家 30 吨 CYH52TXZ 原厂车架。不能套用加装货箱高度。"
+    "mapping_reason": "The HGV registration matches the 30-tonne CYH52TXZ factory chassis. The height excludes any aftermarket cargo body."
   },
   {
     "type_code": "T",
     "brand": "Isuzu",
     "model_name": "EXZ52",
-    "variant": "EXZ52KZ-16S-VI-C 拖頭，未接掛車",
+    "variant": "EXZ52KZ-16S-VI-C tractor, no trailer",
     "match": "EXZ52KZ-16S-VI-C",
     "url": "https://www.isuzu.com.hk/uploads/series/4/product/12/4aa9361b-8249-473a-a74b-4c0e7afc3acc.pdf",
     "expected_height_mm": 3020,
@@ -67,13 +67,13 @@
     "recycle_coins": 1600,
     "source_vehicle_class": "manufacturer: heavy tractor",
     "registration_match": "EXZ52KZ-16S-VI-C",
-    "mapping_reason": "本月政府 CSV 未匹配；厂家明确 44 吨重型拖头，映射货柜拖头 T，未接挂车。"
+    "mapping_reason": "No matching registration was found in the sampled month. The manufacturer specifies a 44-tonne tractor unit. The height excludes the trailer."
   },
   {
     "type_code": "B",
     "brand": "Toyota",
     "model_name": "Coaster",
-    "variant": "香港 Diesel public light bus - automatic",
+    "variant": "Hong Kong diesel public light bus, automatic",
     "match": "Diesel public light bus - automatic",
     "url": "https://www.toyota.com.hk/en/our-vehicles/coaster",
     "expected_height_mm": 2703,
@@ -81,13 +81,13 @@
     "recycle_coins": 1100,
     "source_vehicle_class": "Public Light Bus",
     "registration_match": "COASTER",
-    "mapping_reason": "政府 Public Light Bus；选厂家 public light bus automatic 版本。"
+    "mapping_reason": "The registration class is Public Light Bus. The selected manufacturer variant has automatic transmission."
   },
   {
     "type_code": "C",
     "brand": "Mercedes-Benz",
     "model_name": "Tourismo",
-    "variant": "Tourismo M/2 原廠歐洲規格",
+    "variant": "Tourismo M/2, manufacturer European specification",
     "match": "Tourismo M/2",
     "url": "https://www.mercedes-benz-bus.com/gb/en/models/tourismo-rhd/facts-tourismo-rhd.pdf",
     "expected_height_mm": 3680,
@@ -95,6 +95,6 @@
     "recycle_coins": 1500,
     "source_vehicle_class": "manufacturer: touring coach",
     "registration_match": "Tourismo M/2",
-    "mapping_reason": "本月政府 CSV 未匹配；厂家 touring coach 及载客规格，映射旅游巴 C，欧洲具体版本。"
+    "mapping_reason": "No matching registration was found in the sampled month. The manufacturer identifies this European variant as a touring coach."
   }
 ]

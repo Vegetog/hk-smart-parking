@@ -14,7 +14,6 @@ from django.middleware.csrf import get_token
 from django.utils import timezone
 
 from . import services as s
-from .display import english_message, english_variant
 from .locking import mutate, request_digest, resources
 from .models import (
     CoinTransaction,
@@ -122,7 +121,7 @@ def model_json(model):
         "type_code": model.type_id,
         "brand": model.brand,
         "name": model.model_name,
-        "variant": english_variant(model.variant),
+        "variant": model.variant,
         "height_mm": model.height_mm,
         "price_minor": model.purchase_price,
         "price": money_text(model.purchase_price),
@@ -449,7 +448,7 @@ def reservations(request):
                     "start_at": r.start_at.isoformat(),
                     "end_at": r.end_at.isoformat(),
                     "status": r.status,
-                    "failure_reason": english_message(r.failure_reason),
+                    "failure_reason": r.failure_reason,
                     "quoted_rate_version_id": r.rate_version_id,
                 }
                 for r in qs

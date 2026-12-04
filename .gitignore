@@ -14,11 +14,11 @@ data/raw/*
 results/local-*/
 tmp/
 *.tsbuildinfo
-docs/video/*.webm
-docs/video/*.mp4
-docs/video/*.aiff
-docs/video/render/
 /key
-docs/video/voice-*.txt
 deliverables/
 /VERSION.txt
+
+# Generated diagnostics and local presentation archives
+docs/evidence/*
+!docs/evidence/.gitkeep
+docs/video/

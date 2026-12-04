@@ -1,4 +1,4 @@
-"""Explicit real-source classroom acceptance; creates and retires simulated test players.
+"""Explicit live-source capacity check; creates and retires simulated test players.
 
 No external count or clock is modified. All changes use the public HTTP API.
 """
@@ -52,7 +52,7 @@ result = {'started_at': datetime.now(timezone.utc).isoformat(), 'park_id': args.
 try:
     for i in range(4):
         client = Client()
-        status, body = client.post('/players', {'nickname': f'并发验收_{int(time.time())}_{i}'})
+        status, body = client.post('/players', {'nickname': f'capacity_test_{int(time.time())}_{i}'})
         assert status == 201, (status, body)
         client.player_id = body['player']['id']
         clients.append(client)

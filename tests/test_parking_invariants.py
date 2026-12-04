@@ -1,4 +1,4 @@
-"""Remaining named PLAN gates, isolated from live government data and players."""
+"""Parking invariants tested with isolated players and source fixtures."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta

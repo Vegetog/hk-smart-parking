@@ -2,7 +2,7 @@
   "type_id": "B",
   "brand": "Toyota",
   "model_name": "Coaster",
-  "variant": "香港 Diesel public light bus - automatic",
+  "variant": "Hong Kong diesel public light bus, automatic",
   "height_mm": 2703,
   "source_url": "https://www.toyota.com.hk/en/our-vehicles/coaster",
   "evidence_quote": "Overall Length x Overall Width x Overall Height (mm): 6,990 x 2,080 x 2,703",
@@ -13,12 +13,12 @@
     "schema": "vehicle-height-v1",
     "variant_evidence": "Diesel public light bus - automatic",
     "reviewed_expected_height_mm": 2703,
-    "scope": "香港 Diesel public light bus - automatic"
+    "scope": "Hong Kong diesel public light bus, automatic"
   },
   "retrieved_at": "2026-10-02T06:52:42.112837+00:00",
   "mapping": {
     "source_vehicle_class": "Public Light Bus",
     "registration_match": "COASTER",
-    "mapping_reason": "政府 Public Light Bus；选厂家 public light bus automatic 版本。"
+    "mapping_reason": "The registration class is Public Light Bus. The selected manufacturer variant has automatic transmission."
   }
 }

@@ -2,7 +2,7 @@
   "type_id": "L",
   "brand": "Toyota",
   "model_name": "HIACE",
-  "variant": "香港 Luxury Automatic",
+  "variant": "Hong Kong Luxury Automatic",
   "height_mm": 1990,
   "source_url": "https://www.toyota.com.hk/en/our-vehicles/hiace",
   "evidence_quote": "Overall Length x Overall Width x Overall Height (mm): 5,265 x 1,950 x 1,990",
@@ -13,12 +13,12 @@
     "schema": "vehicle-height-v1",
     "variant_evidence": "HIACE Luxury (Automatic)",
     "reviewed_expected_height_mm": 1990,
-    "scope": "香港 Luxury Automatic"
+    "scope": "Hong Kong Luxury Automatic"
   },
   "retrieved_at": "2026-10-02T06:51:16.515360+00:00",
   "mapping": {
     "source_vehicle_class": "LGV",
     "registration_match": "HIACE",
-    "mapping_reason": "政府 LGV + VAN；厂家香港 HIACE 对应轻型货车。"
+    "mapping_reason": "The LGV / VAN registration matches the Hong Kong Toyota HIACE."
   }
 }

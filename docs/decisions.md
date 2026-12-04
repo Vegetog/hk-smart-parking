@@ -1,36 +1,9 @@
-# 实施决策
+# Parking and settlement rules
 
-2026-10-02。以下由需求中的不变量推导为实现口径，新增行为明确列出，尚须对应测试通过。LLM 已由用户指定 Google Gemini，并授权读取项目父目录的 `key` 文件；不复制密钥、不提交密钥。
-
-| 编号 | 决策 |
-| --- | --- |
-| D01 | 不为直接停车添加虚构离场时间。直接停车准入按当前库存减活动 Session，再减未来全部未完成预约的最大并发需求作保守预留；当前地图空位仍按 PRD 公式显示，另返回可用于直接停车的容量。容量为 1 且已有未来预约时，直接停车拒绝。车辆有任何未开始预约时不得直接停车，避免无限时停车与其预约重叠。已进入的直接停车在新预约计算中保守占用整个区间。 |
-| D02 | hold 是 `SCHEDULED && start_at<=now<end_at` 的派生状态，无独立可漂移计数。到期按 start_at、主键排序；转换原子发生且复核排除自身 hold。迟到但未过 end_at 时以实际转换时刻 started_at 开始收费，仍按原 end_at 结束；已错过整个时段为 FAILED_MISSED，不产生费用。测试可注入时间，运行时不加速。 |
-| D03 | Reservation 的版本仅为预约报价证据；Session 在实际启动时冻结当时有效版本，界面提示差异。版本停用不修改已开始 Session 的历史规则。 |
-| D04 | 软删除只关闭登录和新业务，旧 player_id 保留，可继续收到旧 Session 的收益；前端显示“已退出玩家”。同名新注册者使用新 ID，不能获取旧收益。 |
-| D05 | coin_balance 等数据库整数以 1/100 金币为最小单位。初始 10000 金币存 1000000。小时港币费率使用 Decimal；按小时块兑换后 ROUND_HALF_UP 到分金币，再逐项求和。API 同时提供整数 minor 数额与格式化金额，不使用浮点结算。 |
-| D06 | RawImport 与 ExtractionResult 保存候选源 ID，正式 ParkingLot 外键可空；首次拒绝仍可审计。发布后才设置正式关系。 |
-| D07 | 已登录写操作的幂等作用域为 player_id；匿名注册/登录为浏览器随机 client ID，Cookie 用于重试。键绑定业务操作名称、目标 ID 和参数的规范 JSON 摘要，重复不同内容返回 409。成功结果保留；失败事务不消耗键。登录签发新 token 并撤销该玩家旧 token；明文 token 只返回 Cookie。注册回放返回原结果和同一会话 token，不再次赠币；不会延长已过期或恢复已撤销的会话。结束游戏同时写入浏览器绑定的结果回执，以便会话撤销后重试；回执不能访问其他业务接口。 |
-| D08 | 单个车型已确定失效（无支持费率/高度冲突/类型 C）时停用该 Availability，取消其未开始预约并以事件时刻结算其活动停车；其他车型继续服务，只有整场失效才释放 Claim。新增 FAILED_INCOMPATIBLE、FAILED_MISSED、CANCELLED_BY_PLAYER_EXIT；记录详细原因，不冒充容量不足。 |
-| D09 | 基线使用 PLAN 默认参数，车型模拟售价按种子配置；不展示未知授权照片。车型、车场及来源覆盖由真实采集结果登记，缺项不补造。调度每 5 秒检查到期任务，基本资料 3600 秒、空位 60 秒。 |
-| D10 | 来源 OPEN 且无已知营业时段时可预约，但不编造全日营业规则；如有时段规则，必须覆盖完整预约窗口；启动时再次检查。未知营业状态须依赖已解析时段。 |
-
-## 并发协议
-
-业务变更采用资源锁集合，按资源类型与主键排序获取数据库 `ResourceLock` 行。需要跨玩家/车场的流程先根据不可变 ID 读取依赖，再取锁并重新检查依赖；经营归属等变化导致资源集合改变时整笔回滚重试。行锁的存在不替代数据库 UNIQUE、外键、状态门禁和幂等约束。外部 HTTP/LLM 请求一律在业务事务之外。
-
-资源锁顺序固定为幂等/昵称/车型目录 → player → park → vehicle；在共同资源锁保护下再锁具体业务行；同种资源按规范化 key 排序。清退必须纳入所有 Session 的付款/收入玩家、所有关联预约车辆和经营权玩家。锁集合不足则重试，不能在已有较后序锁时补拿较前序锁。
-
-## 实际状态
-
-Gemini 车型与收费提取、七类车型、完整来源导入及核心业务均已实际验证。详见 STATUS.md、SOURCE_COVERAGE.md 和 evidence 中的原始结果。
-
-真实成员、本科专业、组号、教师截止日期/提交入口及最终链接仍待提供。报告不能虚构这些信息，当前交付不等于课程提交。
-
-## D09 真实车型与版本
-
-首批使用 data/vehicles/candidates.json 中七类具体版本。H 为未加装货箱的原厂车架，T 为未接挂车的拖头，C 明确为厂家欧洲版本，不声称已核实香港该月登记。价格为模拟设置。规格、价格或来源摘要变化时发布新的 VehicleModel，旧车型停止新购，已购车辆引用保持不变。
-
-## D10 OPEN 与未来营业时间
-
-PRD 6.2 将来源 OPEN 作为当前可操作条件；仅在 opening_status 缺失时要求自动提取营业时间。预约没有已知时段规则但来源为 OPEN 时允许申请，不能将“无时段文本”当作全日营业事实写入数据库；自动开始再次检查状态。如果有明确时段规则，则要求整个预约区间被覆盖。UNKNOWN 等其他未识别状态按缺失处理。
+- **Admission.** Direct parking has no specified end time, so it reserves room for the peak demand from outstanding bookings. A vehicle with an upcoming booking cannot start an open-ended stay. The map shows current effective capacity. The write transaction checks the available capacity again under lock.
+- **Bookings.** Intervals include the start and exclude the end. A due booking holds capacity until conversion or expiry. The scheduler ends expiring stays before starting adjacent bookings. A late start is billed from the actual start time. Missing the entire interval produces a failed booking with no charge.
+- **Tariffs.** A booking records the quoted version. The actual session captures the applicable rate version and operator when parking begins. An update to the live tariff or a transfer of operating rights cannot redirect the income from that session.
+- **Money.** Balances use hundredths of a coin. Each hourly tariff is converted with decimal half-up rounding before the lines are summed. Stays up to 600 seconds are free. Longer stays are billed for the full duration, rounded up to whole hours.
+- **Source changes.** Closed parks and confirmed unsupported categories stop admitting vehicles. Affected sessions settle and upcoming bookings are cancelled. Withdrawing the whole park releases its operating rights. Restoration leaves the park unclaimed. Extraction errors retain previously accepted rules.
+- **Identity.** Nicknames are trimmed and normalized using NFKC and case folding. Ending a game releases the nickname. Existing sessions, charges and income remain linked to the original player ID.
+- **Concurrency.** Writers discover participants, acquire resource locks in a consistent order, and recheck the state within the transaction. Uniqueness constraints protect the active claim, active vehicle session, charge and ledger entries. HTTP and Gemini calls run outside business transactions.

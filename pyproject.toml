@@ -1,7 +1,7 @@
 [project]
 name = "hk-smart-parking"
 version = "0.1.0"
-description = "DSC5003 Hong Kong parking coursework simulation"
+description = "Hong Kong parking and car park management simulator"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "Django>=5.2,<5.3",
