@@ -37,7 +37,7 @@
 - evidence/lifecycle-wallet.png：购车 -500、回收 +250；退出后会话撤销。
 - evidence/ledger-integrity.json：余额与流水、活动车辆/经营权唯一性、已完成停车收费单核对。
 - evidence/query-benchmark.json、api-benchmark.json、map-query-count.json：实验配置和原始测量。
-- docs/report/XXXX-report-draft.pdf、docs/video/parking-technical-demo-draft.mp4：本地交付草稿。
+- v0.1.0 Release 保留首次交付的草稿；后续课程报告由小组单独维护。
 
 本轮补充验收修复地图非法参数、退出重放，并通过 migration 0002 固定标识比较规则。容器重新构建；最新环境与接口证据见 evidence/runtime-environment.json、evidence/container-audit.json。复现命令与历史测量版本边界见 REPRODUCIBILITY.md。
 
