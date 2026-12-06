@@ -32,28 +32,23 @@ For students, players, and transport researchers, it turns public observations i
 
 ### Inspect a car park
 
-![Aberdeen Car Park details with source timestamps, hourly rates, height information, and local availability](docs/images/car-park-details.png)
+![Science Park Car Park P1 details with source timestamps, hourly rates, height information, and local availability](docs/images/car-park-details.png)
 
-<details>
-<summary>See the garage, reservations, parking history, and wallet</summary>
-
-**Vehicle catalogue and garage**
+### Vehicle catalogue and garage
 
 ![Owned vehicle and vehicle catalogue with variant heights, purchase prices, and recycling values](docs/images/garage.png)
 
-**Reservations**
+### Reservations
 
 ![A scheduled reservation with its time interval, vehicle, and cancellation action](docs/images/reservations.png)
 
-**Parking history**
+### Parking history
 
 ![Completed parking session with a free short-stay charge and recorded duration](docs/images/parking-history.png)
 
-**Coin wallet**
+### Coin wallet
 
 ![Coin wallet showing the signup grant, vehicle purchase, recycling credit, and running balances](docs/images/coin-wallet.png)
-
-</details>
 
 Screenshots show the Docker application with real source data and simulated activity. Run it at [localhost:8080](http://127.0.0.1:8080) using the instructions below.
 
